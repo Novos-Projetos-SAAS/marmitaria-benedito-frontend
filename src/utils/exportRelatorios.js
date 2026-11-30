@@ -236,7 +236,13 @@ const CAMPOS_DINHEIRO = [
     "subtotal",
     "desconto",
     "acrescimo",
-    "troco"
+    "troco",
+    // Campos monetários dos relatórios consolidados do Benedito.
+    "valor_vendas",
+    "valor_recebido",
+    "valor_sem_confirmacao",
+    "valor_comanda",
+    "valor_operacoes"
 ];
 
 const ehCampoDinheiro = (chave = "") =>
