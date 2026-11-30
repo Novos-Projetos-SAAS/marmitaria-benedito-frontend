@@ -277,7 +277,11 @@ export default function ComandasClient() {
                       >
                         <span className={styles.itemTexto}>
                           <strong>Comanda #{comanda.id}</strong>
-                          <small>{comanda.mesa_nome || 'Balcão'}{comanda.nome_cliente ? ' · ' + comanda.nome_cliente : ''}</small>
+                          <small>
+                            {comanda.mesa_nome || 'Balcão'}
+                            {comanda.referencia && comanda.referencia !== (comanda.mesa_nome || 'Balcão') ? ' · ' + comanda.referencia : ''}
+                            {comanda.nome_cliente ? ' · ' + comanda.nome_cliente : ''}
+                          </small>
                         </span>
                         <span className={styles.itemDireita}>
                           <strong>{moeda(comanda.total)}</strong>
@@ -337,6 +341,7 @@ export default function ComandasClient() {
                     <strong>{mesa.nome}</strong>
                     <small>{ocupada ? 'Ocupada · #' + mesa.comanda_aberta_id : 'Livre'}</small>
                     {mesa.capacidade && <span className={styles.capacidade}><Users size={12} aria-hidden="true" /> {mesa.capacidade}</span>}
+                    {mesa.descricao && <small className={styles.descricaoMesa} title={mesa.descricao}>{mesa.descricao}</small>}
                   </button>
                 );
               })}
@@ -405,7 +410,11 @@ export default function ComandasClient() {
             <div className={styles.detalhe}>
               <div className={styles.resumo}>
                 <div>
-                  <span className={styles.ajuda}>{selecionada.mesa_nome || 'Balcão'} · {selecionada.status}</span>
+                  <span className={styles.ajuda}>
+                    {selecionada.mesa_nome || 'Balcão'}
+                    {selecionada.referencia && selecionada.referencia !== (selecionada.mesa_nome || 'Balcão') ? ' · ' + selecionada.referencia : ''}
+                    {' · ' + selecionada.status}
+                  </span>
                   {selecionada.nome_cliente && <p>{selecionada.nome_cliente}</p>}
                 </div>
                 <strong className={styles.total}>{moeda(selecionada.total)}</strong>
