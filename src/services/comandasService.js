@@ -1,10 +1,26 @@
 import api from './api.js';
 
 function cabecalhoIdempotencia() {
-  if (typeof crypto === 'undefined' || typeof crypto.randomUUID !== 'function') {
-    throw new Error('Seu navegador não suporta criação segura de requisições.');
+  if (typeof crypto === 'undefined') {
+    throw new Error('Seu navegador não permite gerar identificadores seguros.');
   }
-  return { 'Idempotency-Key': crypto.randomUUID() };
+
+  if (typeof crypto.randomUUID === 'function') {
+    return { 'Idempotency-Key': crypto.randomUUID() };
+  }
+
+  // randomUUID exige contexto seguro (HTTPS/localhost). getRandomValues
+  // permite testes em HTTP via IP de rede local, sem recorrer a Math.random.
+  if (typeof crypto.getRandomValues !== 'function') {
+    throw new Error('Seu navegador não permite gerar identificadores seguros.');
+  }
+
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const uuid = [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+  return { 'Idempotency-Key': uuid };
 }
 
 export async function listarComandas(status = '') {
