@@ -8,7 +8,7 @@ import { buscarProdutosCardapio } from '@/services/produtosService.js';
 import { buscarMetodosDePagamento } from '@/services/metodosPagamentoService.js';
 import {
   listarComandas, detalharComanda, abrirComanda,
-  listarMesas, criarMesa, lancarProduto, lancarAvulso,
+  listarMesas, criarMesa, gerarChaveIdempotencia, lancarProduto, lancarAvulso,
   removerItem, fecharComanda
 } from '@/services/comandasService.js';
 import ComandasModal from './ComandasModal.jsx';
@@ -45,6 +45,7 @@ export default function ComandasClient() {
   const [avulso, setAvulso] = useState({ descricao: '', quantidade: '1', preco_unitario: '' });
   const [metodoId, setMetodoId] = useState('');
   const requisicaoAtual = useRef(0);
+  const chavesReenvio = useRef(new Map());
 
   const atualizarListas = useCallback(async () => {
     const atual = ++requisicaoAtual.current;
@@ -85,14 +86,36 @@ export default function ComandasClient() {
     return () => { ativo = false; };
   }, []);
 
+  // Reenvia a MESMA chave após falha de rede: evita abrir duas comandas
+  // quando o servidor persistiu a operação, mas a resposta se perdeu.
+  const requisitar = async (tipo, payload, enviar) => {
+    const assinatura = JSON.stringify(payload);
+    const anterior = chavesReenvio.current.get(tipo);
+    const chave = anterior?.assinatura === assinatura
+      ? anterior.chave
+      : gerarChaveIdempotencia();
+    chavesReenvio.current.set(tipo, { assinatura, chave });
+
+    try {
+      const resultado = await enviar(chave);
+      chavesReenvio.current.delete(tipo);
+      return resultado;
+    } catch (error) {
+      if (error?.response) chavesReenvio.current.delete(tipo);
+      throw error;
+    }
+  };
+
   const abrirModalComanda = (mesaId = '') => {
     if (!hasPermission('comandas.criar')) return;
+    chavesReenvio.current.delete('abrir');
     setNova({ nome_cliente: '', referencia: '', mesa_id: mesaId === null ? '' : String(mesaId) });
     setModal('abrir');
   };
 
   const abrirModalMesa = () => {
     if (!hasPermission('mesas.criar')) return;
+    chavesReenvio.current.delete('mesa');
     setNovaMesa({ nome: '', capacidade: '', descricao: '' });
     setModal('mesa');
   };
@@ -129,11 +152,12 @@ export default function ComandasClient() {
   const handleAbrir = (event) => {
     event.preventDefault();
     executar(async () => {
-      const criada = await abrirComanda({
+      const dados = {
         nome_cliente: nova.nome_cliente,
         referencia: nova.referencia,
         mesa_id: nova.mesa_id ? Number(nova.mesa_id) : null
-      });
+      };
+      const criada = await requisitar('abrir', dados, (chave) => abrirComanda(dados, chave));
       await selecionarComanda(criada.id);
     }, 'Comanda aberta.');
   };
@@ -141,11 +165,12 @@ export default function ComandasClient() {
   const handleMesa = (event) => {
     event.preventDefault();
     executar(async () => {
-      await criarMesa({
+      const dados = {
         nome: novaMesa.nome,
         descricao: novaMesa.descricao,
         capacidade: novaMesa.capacidade === '' ? null : Number(novaMesa.capacidade)
-      });
+      };
+      await requisitar('mesa', dados, (chave) => criarMesa(dados, chave));
       setModal(null);
     }, 'Mesa cadastrada.');
   };
@@ -154,7 +179,10 @@ export default function ComandasClient() {
     event.preventDefault();
     if (!selecionada) return;
     executar(async () => {
-      await lancarProduto(selecionada.id, Number(produtoId), Number(quantidade));
+      const id = selecionada.id;
+      const dados = { produto_id: Number(produtoId), quantidade: Number(quantidade) };
+      await requisitar('produto:' + id, dados, (chave) =>
+        lancarProduto(id, dados.produto_id, dados.quantidade, chave));
       setSelecionada(await detalharComanda(selecionada.id));
       setQuantidade('1');
     }, 'Produto lançado.');
@@ -164,8 +192,14 @@ export default function ComandasClient() {
     event.preventDefault();
     if (!selecionada) return;
     executar(async () => {
-      await lancarAvulso(selecionada.id, avulso.descricao, Number(avulso.quantidade),
-        avulso.preco_unitario.replace(',', '.'));
+      const id = selecionada.id;
+      const dados = {
+        descricao: avulso.descricao,
+        quantidade: Number(avulso.quantidade),
+        preco_unitario: avulso.preco_unitario.replace(',', '.')
+      };
+      await requisitar('avulso:' + id, dados, (chave) =>
+        lancarAvulso(id, dados.descricao, dados.quantidade, dados.preco_unitario, chave));
       setSelecionada(await detalharComanda(selecionada.id));
       setAvulso({ descricao: '', quantidade: '1', preco_unitario: '' });
     }, 'Lançamento registrado.');
@@ -174,7 +208,9 @@ export default function ComandasClient() {
   const handleRemover = (item) => {
     if (!selecionada || !window.confirm('Estornar este item da comanda?')) return;
     executar(async () => {
-      await removerItem(selecionada.id, item.id);
+      const id = selecionada.id;
+      await requisitar('remover:' + id + ':' + item.id, {}, (chave) =>
+        removerItem(id, item.id, chave));
       setSelecionada(await detalharComanda(selecionada.id));
     }, 'Item estornado.');
   };
@@ -183,7 +219,10 @@ export default function ComandasClient() {
     event.preventDefault();
     if (!selecionada || !window.confirm('Confirmar o pagamento e fechar esta comanda?')) return;
     executar(async () => {
-      await fecharComanda(selecionada.id, Number(metodoId));
+      const id = selecionada.id;
+      const dados = { metodo_pagamento_id: Number(metodoId) };
+      await requisitar('fechar:' + id, dados, (chave) =>
+        fecharComanda(id, dados.metodo_pagamento_id, chave));
       setSelecionada(await detalharComanda(selecionada.id));
       setMetodoId('');
     }, 'Comanda fechada. Mesa liberada.');
