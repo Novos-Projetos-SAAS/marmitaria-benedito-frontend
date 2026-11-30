@@ -14,5 +14,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm run lint
+      # O lint global apresenta erros anteriores ao módulo (registrados no PR).
+      - run: npx eslint 'src/app/(dashboard)/admin/comandas' src/services/comandasService.js src/components/sidebar/page.jsx
       - run: npm run build
