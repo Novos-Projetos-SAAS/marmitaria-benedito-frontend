@@ -28,6 +28,7 @@ const mensagemErro = (error) => {
 export default function ComandasClient() {
   const { hasPermission } = useAuthContext();
   const [filtro, setFiltro] = useState('aberta');
+  const [filtroMesas, setFiltroMesas] = useState('todas');
   const [comandas, setComandas] = useState([]);
   const [mesas, setMesas] = useState([]);
   const [selecionada, setSelecionada] = useState(null);
@@ -149,6 +150,12 @@ export default function ComandasClient() {
     }
   };
 
+  const mesasVisiveis = mesas.filter((mesa) =>
+    filtroMesas === 'todas' ||
+    (filtroMesas === 'livres' && !mesa.comanda_aberta_id) ||
+    (filtroMesas === 'ocupadas' && Boolean(mesa.comanda_aberta_id))
+  );
+
   const handleAbrir = (event) => {
     event.preventDefault();
     executar(async () => {
@@ -249,22 +256,24 @@ export default function ComandasClient() {
               <ClipboardList size={20} aria-hidden="true" />
               <h2 id="titulo-comandas">Comandas</h2>
             </div>
-            {hasPermission('comandas.criar') && (
-              <button className={styles.botaoPrimario} type="button" onClick={() => abrirModalComanda()} disabled={ocupado}>
-                <Plus size={16} aria-hidden="true" /> Abrir comanda
-              </button>
-            )}
+            <div className={styles.acoesPainel}>
+              <label className={styles.filtro}>
+                <span className={styles.srOnly}>Filtrar comandas</span>
+                <select aria-label="Filtrar comandas" value={filtro} onChange={(e) => setFiltro(e.target.value)}>
+                  <option value="aberta">Abertas</option>
+                  <option value="fechada">Fechadas</option>
+                  <option value="">Todas</option>
+                </select>
+              </label>
+              {hasPermission('comandas.criar') && (
+                <button className={styles.botaoPrimario} type="button" onClick={() => abrirModalComanda()} disabled={ocupado}>
+                  <Plus size={16} aria-hidden="true" /> Abrir comanda
+                </button>
+              )}
+            </div>
           </div>
           <div className={styles.subBarra}>
             <span>{comandas.length} exibidas</span>
-            <label className={styles.filtro}>
-              <span className={styles.srOnly}>Filtrar comandas</span>
-              <select value={filtro} onChange={(e) => setFiltro(e.target.value)}>
-                <option value="aberta">Abertas</option>
-                <option value="fechada">Fechadas</option>
-                <option value="">Todas</option>
-              </select>
-            </label>
           </div>
           {carregando ? <p className={styles.estado}>Carregando comandas...</p>
             : comandas.length === 0 ? <p className={styles.estado}>Nenhuma comanda neste filtro.</p>
@@ -303,18 +312,28 @@ export default function ComandasClient() {
               <Armchair size={20} aria-hidden="true" />
               <h2 id="titulo-mesas">Mesas</h2>
             </div>
-            {hasPermission('mesas.criar') && (
-              <button className={styles.botaoPrimario} type="button" onClick={abrirModalMesa} disabled={ocupado}>
-                <Plus size={16} aria-hidden="true" /> Adicionar mesa
-              </button>
-            )}
+            <div className={styles.acoesPainel}>
+              <label className={styles.filtro}>
+                <span className={styles.srOnly}>Filtrar mesas</span>
+                <select aria-label="Filtrar mesas" value={filtroMesas} onChange={(e) => setFiltroMesas(e.target.value)}>
+                  <option value="todas">Todas</option>
+                  <option value="livres">Livres</option>
+                  <option value="ocupadas">Ocupadas</option>
+                </select>
+              </label>
+              {hasPermission('mesas.criar') && (
+                <button className={styles.botaoPrimario} type="button" onClick={abrirModalMesa} disabled={ocupado}>
+                  <Plus size={16} aria-hidden="true" /> Adicionar mesa
+                </button>
+              )}
+            </div>
           </div>
           <div className={styles.subBarra}>
-            <span>{mesas.length} mesas cadastradas</span>
+            <span>{mesasVisiveis.length} de {mesas.length} mesas cadastradas</span>
             <span className={styles.legenda}>Livre / Ocupada</span>
           </div>
           <div className={styles.gradeMesas}>
-            {hasPermission('comandas.criar') && (
+            {filtroMesas === 'todas' && hasPermission('comandas.criar') && (
               <button type="button" className={styles.cartaoMesa} onClick={() => abrirModalComanda()} disabled={ocupado}>
                 <span className={styles.mesaIcone}><ShoppingBag size={20} aria-hidden="true" /></span>
                 <strong>Balcão</strong>
@@ -322,9 +341,9 @@ export default function ComandasClient() {
               </button>
             )}
             {carregando ? <p className={styles.estado}>Carregando mesas...</p>
-              : mesas.length === 0 ? (
-                <p className={styles.estado}>Cadastre uma mesa para começar.</p>
-              ) : mesas.map((mesa) => {
+              : mesasVisiveis.length === 0 ? (
+                <p className={styles.estado}>{mesas.length === 0 ? 'Cadastre uma mesa para começar.' : 'Nenhuma mesa neste filtro.'}</p>
+              ) : mesasVisiveis.map((mesa) => {
                 const ocupada = Boolean(mesa.comanda_aberta_id);
                 return (
                   <button
