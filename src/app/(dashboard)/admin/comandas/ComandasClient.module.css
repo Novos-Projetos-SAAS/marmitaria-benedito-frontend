@@ -97,6 +97,15 @@
 .painelIdentidade { display: flex; align-items: center; gap: 9px; color: #52525b; }
 .painelIdentidade h2 { font-size: 1rem; font-weight: 700; color: #18181b; }
 
+.acoesPainel {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+}
+
 .subBarra {
   padding: 10px 16px;
   display: flex;
@@ -122,7 +131,11 @@
   min-width: 0;
 }
 
-.filtro { width: 140px; }
+.filtro {
+  width: 132px;
+  flex: 0 1 132px;
+  min-width: 106px;
+}
 .legenda { color: #71717a; }
 .listaComandas { display: grid; gap: 8px; padding: 12px; max-height: 570px; overflow-y: auto; }
 .listaComandas li { min-width: 0; }
@@ -317,11 +330,11 @@
 
 @media (max-width: 1120px) {
   .painelTopo { align-items: flex-start; }
-  .painelTopo .botaoPrimario { width: 100%; }
+  .acoesPainel { width: 100%; }
 }
 @media (max-width: 900px) {
   .grade { grid-template-columns: minmax(0, 1fr); }
-  .painelTopo .botaoPrimario { width: auto; }
+  .acoesPainel { width: auto; }
 }
 @media (max-width: 640px) {
   .pagina { gap: 16px; }
@@ -329,7 +342,9 @@
   .cabecalho > button { width: 100%; }
   .grade { gap: 14px; }
   .painelTopo { padding: 14px; }
-  .painelTopo .botaoPrimario { width: 100%; }
+  .acoesPainel { width: 100%; }
+  .acoesPainel .filtro { flex: 1 1 106px; }
+  .acoesPainel .botaoPrimario { flex: 1 1 150px; padding: 0 10px; }
   .gradeMesas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
   .fundoModal { padding: 8px; align-items: flex-end; }
   .modal, .modalAmplo { border-radius: 12px 12px 0 0; max-height: 94dvh; }
@@ -337,4 +352,9 @@
   .gradeFormularios, .fechamento { grid-template-columns: minmax(0, 1fr); }
   .acoesModal { flex-direction: column-reverse; }
   .acoesModal button, .fechamento button { width: 100%; }
+}
+
+@media (max-width: 380px) {
+  .acoesPainel { flex-wrap: wrap; }
+  .acoesPainel .filtro, .acoesPainel .botaoPrimario { flex: 1 1 100%; }
 }
