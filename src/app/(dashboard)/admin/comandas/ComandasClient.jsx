@@ -43,7 +43,8 @@ export default function ComandasClient() {
   }, [filtro]);
 
   useEffect(() => {
-    atualizarLista();
+    const timer = window.setTimeout(() => { atualizarLista(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [atualizarLista]);
 
   useEffect(() => {
