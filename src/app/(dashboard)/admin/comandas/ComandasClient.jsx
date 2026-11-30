@@ -12,7 +12,12 @@ import {
 import styles from './ComandasClient.module.css';
 
 const moeda = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const erroDaApi = (error) => error?.response?.data?.message || error?.message || 'Não foi possível concluir a operação.';
+const erroDaApi = (error) => {
+  if (error?.code === 'ERR_NETWORK') {
+    return 'Não foi possível acessar a API. Verifique o endereço do backend, a rede do dispositivo e o CORS.';
+  }
+  return error?.response?.data?.message || error?.message || 'Não foi possível concluir a operação.';
+};
 
 export default function ComandasClient() {
   const { hasPermission } = useAuthContext();
