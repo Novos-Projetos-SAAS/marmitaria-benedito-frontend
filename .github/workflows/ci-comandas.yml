@@ -1,9 +1,9 @@
 name: Testes Benedito Frontend
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/comandas-mvp]
   push:
-    branches: [feat/comandas-mvp]
+    branches: [feat/comandas-mvp, feat/relatorios-consolidados]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,5 +15,5 @@ jobs:
           cache: npm
       - run: npm ci
       # O lint global apresenta erros anteriores ao módulo (registrados no PR).
-      - run: npx eslint 'src/app/(dashboard)/admin/comandas' src/services/comandasService.js src/components/sidebar/page.jsx
+      - run: npx eslint 'src/app/(dashboard)/admin/comandas' src/services/comandasService.js src/components/sidebar/page.jsx src/components/modals/filtrosRelatorio/filtrosRelatorioModal.jsx src/utils/exportRelatorios.js
       - run: npm run build
