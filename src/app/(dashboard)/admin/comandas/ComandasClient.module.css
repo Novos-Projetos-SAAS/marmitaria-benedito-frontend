@@ -201,6 +201,8 @@
 }
 .pagina .cartaoMesaOcupada small { color: #9a3412; }
 .capacidade { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; color: #71717a; }
+.descricaoMesa { max-width: 100%; overflow-wrap: anywhere; line-height: 1.3; }
+
 
 /* Modais elevados; não afetam a divisão principal da tela. */
 .fundoModal {
