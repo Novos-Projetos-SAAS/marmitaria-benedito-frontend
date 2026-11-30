@@ -23,6 +23,16 @@ function cabecalhoIdempotencia() {
   return { 'Idempotency-Key': uuid };
 }
 
+export async function listarMesas() {
+  const response = await api.get('/comandas/mesas');
+  return response.data.data;
+}
+
+export async function criarMesa(dados) {
+  const response = await api.post('/comandas/mesas', dados, { headers: cabecalhoIdempotencia() });
+  return response.data.data;
+}
+
 export async function listarComandas(status = '') {
   const response = await api.get('/comandas', { params: status ? { status } : {} });
   return response.data.data;
