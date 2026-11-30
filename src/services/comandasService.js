@@ -1,6 +1,7 @@
 import api from './api.js';
 
-function cabecalhoIdempotencia() {
+function cabecalhoIdempotencia(chaveExistente) {
+  if (chaveExistente) return { 'Idempotency-Key': chaveExistente };
   if (typeof crypto === 'undefined') {
     throw new Error('Seu navegador não permite gerar identificadores seguros.');
   }
@@ -23,13 +24,17 @@ function cabecalhoIdempotencia() {
   return { 'Idempotency-Key': uuid };
 }
 
+export function gerarChaveIdempotencia() {
+  return cabecalhoIdempotencia()['Idempotency-Key'];
+}
+
 export async function listarMesas() {
   const response = await api.get('/comandas/mesas');
   return response.data.data;
 }
 
-export async function criarMesa(dados) {
-  const response = await api.post('/comandas/mesas', dados, { headers: cabecalhoIdempotencia() });
+export async function criarMesa(dados, chave = null) {
+  const response = await api.post('/comandas/mesas', dados, { headers: cabecalhoIdempotencia(chave) });
   return response.data.data;
 }
 
@@ -43,42 +48,42 @@ export async function detalharComanda(id) {
   return response.data.data;
 }
 
-export async function abrirComanda(dados) {
-  const response = await api.post('/comandas', dados, { headers: cabecalhoIdempotencia() });
+export async function abrirComanda(dados, chave = null) {
+  const response = await api.post('/comandas', dados, { headers: cabecalhoIdempotencia(chave) });
   return response.data.data;
 }
 
-export async function lancarProduto(id, produto_id, quantidade) {
+export async function lancarProduto(id, produto_id, quantidade, chave = null) {
   const response = await api.post(
     '/comandas/' + id + '/itens/produto',
     { produto_id, quantidade },
-    { headers: cabecalhoIdempotencia() }
+    { headers: cabecalhoIdempotencia(chave) }
   );
   return response.data.data;
 }
 
-export async function lancarAvulso(id, descricao, quantidade, preco_unitario) {
+export async function lancarAvulso(id, descricao, quantidade, preco_unitario, chave = null) {
   const response = await api.post(
     '/comandas/' + id + '/itens/avulso',
     { descricao, quantidade, preco_unitario },
-    { headers: cabecalhoIdempotencia() }
+    { headers: cabecalhoIdempotencia(chave) }
   );
   return response.data.data;
 }
 
-export async function removerItem(id, itemId) {
+export async function removerItem(id, itemId, chave = null) {
   const response = await api.delete(
     '/comandas/' + id + '/itens/' + itemId,
-    { headers: cabecalhoIdempotencia() }
+    { headers: cabecalhoIdempotencia(chave) }
   );
   return response.data.data;
 }
 
-export async function fecharComanda(id, metodo_pagamento_id) {
+export async function fecharComanda(id, metodo_pagamento_id, chave = null) {
   const response = await api.post(
     '/comandas/' + id + '/fechar',
     { metodo_pagamento_id },
-    { headers: cabecalhoIdempotencia() }
+    { headers: cabecalhoIdempotencia(chave) }
   );
   return response.data.data;
 }
