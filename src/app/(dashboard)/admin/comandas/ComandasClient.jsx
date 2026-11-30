@@ -1,20 +1,26 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Armchair, ClipboardList, Plus, RefreshCw, ShoppingBag, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuthContext } from '@/context/AuthContext.js';
 import { buscarProdutosCardapio } from '@/services/produtosService.js';
 import { buscarMetodosDePagamento } from '@/services/metodosPagamentoService.js';
 import {
   listarComandas, detalharComanda, abrirComanda,
-  lancarProduto, lancarAvulso, removerItem, fecharComanda
+  listarMesas, criarMesa, lancarProduto, lancarAvulso,
+  removerItem, fecharComanda
 } from '@/services/comandasService.js';
+import ComandasModal from './ComandasModal.jsx';
 import styles from './ComandasClient.module.css';
 
-const moeda = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const erroDaApi = (error) => {
+const moeda = (valor) => Number(valor || 0).toLocaleString('pt-BR', {
+  style: 'currency', currency: 'BRL'
+});
+
+const mensagemErro = (error) => {
   if (error?.code === 'ERR_NETWORK') {
-    return 'Não foi possível acessar a API. Verifique o endereço do backend, a rede do dispositivo e o CORS.';
+    return 'Não foi possível acessar a API. Confira o endereço do backend, a rede e o CORS.';
   }
   return error?.response?.data?.message || error?.message || 'Não foi possível concluir a operação.';
 };
@@ -23,68 +29,98 @@ export default function ComandasClient() {
   const { hasPermission } = useAuthContext();
   const [filtro, setFiltro] = useState('aberta');
   const [comandas, setComandas] = useState([]);
+  const [mesas, setMesas] = useState([]);
   const [selecionada, setSelecionada] = useState(null);
+  const [modal, setModal] = useState(null);
   const [produtos, setProdutos] = useState([]);
   const [metodos, setMetodos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
+  const [carregandoDetalhe, setCarregandoDetalhe] = useState(false);
   const [erroLista, setErroLista] = useState('');
-  const [nova, setNova] = useState({ nome_cliente: '', referencia: '' });
+  const [nova, setNova] = useState({ nome_cliente: '', referencia: '', mesa_id: '' });
+  const [novaMesa, setNovaMesa] = useState({ nome: '', capacidade: '', descricao: '' });
   const [produtoId, setProdutoId] = useState('');
   const [quantidade, setQuantidade] = useState('1');
   const [avulso, setAvulso] = useState({ descricao: '', quantidade: '1', preco_unitario: '' });
   const [metodoId, setMetodoId] = useState('');
+  const requisicaoAtual = useRef(0);
 
-  const atualizarLista = useCallback(async () => {
+  const atualizarListas = useCallback(async () => {
+    const atual = ++requisicaoAtual.current;
     setCarregando(true);
     try {
-      setComandas(await listarComandas(filtro));
+      const [dadosComandas, dadosMesas] = await Promise.all([
+        listarComandas(filtro), listarMesas()
+      ]);
+      if (atual !== requisicaoAtual.current) return;
+      setComandas(dadosComandas || []);
+      setMesas(dadosMesas || []);
       setErroLista('');
     } catch (error) {
-      setErroLista(erroDaApi(error));
+      if (atual === requisicaoAtual.current) setErroLista(mensagemErro(error));
     } finally {
-      setCarregando(false);
+      if (atual === requisicaoAtual.current) setCarregando(false);
     }
   }, [filtro]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { atualizarLista(); }, 0);
-    return () => window.clearTimeout(timer);
-  }, [atualizarLista]);
+    const timer = window.setTimeout(() => { atualizarListas(); }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      requisicaoAtual.current += 1;
+    };
+  }, [atualizarListas]);
 
   useEffect(() => {
     let ativo = true;
     Promise.all([buscarProdutosCardapio(), buscarMetodosDePagamento()])
       .then(([categorias, opcoes]) => {
         if (!ativo) return;
-        setProdutos(
-          (Array.isArray(categorias) ? categorias : [])
-            .flatMap((categoria) => categoria.produtos || [])
-        );
+        setProdutos((Array.isArray(categorias) ? categorias : [])
+          .flatMap((categoria) => categoria.produtos || []));
         setMetodos(Array.isArray(opcoes) ? opcoes : []);
       })
-      .catch((error) => { if (ativo) toast.error(erroDaApi(error)); });
+      .catch((error) => { if (ativo) toast.error(mensagemErro(error)); });
     return () => { ativo = false; };
   }, []);
 
+  const abrirModalComanda = (mesaId = '') => {
+    if (!hasPermission('comandas.criar')) return;
+    setNova({ nome_cliente: '', referencia: '', mesa_id: mesaId === null ? '' : String(mesaId) });
+    setModal('abrir');
+  };
+
+  const abrirModalMesa = () => {
+    if (!hasPermission('mesas.criar')) return;
+    setNovaMesa({ nome: '', capacidade: '', descricao: '' });
+    setModal('mesa');
+  };
+
   const selecionarComanda = async (id) => {
+    setSelecionada(null);
+    setCarregandoDetalhe(true);
+    setModal('detalhe');
     try {
       const dados = await detalharComanda(id);
       setSelecionada(dados);
     } catch (error) {
-      toast.error(erroDaApi(error));
+      toast.error(mensagemErro(error));
+      setModal(null);
+    } finally {
+      setCarregandoDetalhe(false);
     }
   };
 
-  const executar = async (acao, mensagem) => {
+  const executar = async (acao, sucesso) => {
     if (ocupado) return;
     setOcupado(true);
     try {
       await acao();
-      await atualizarLista();
-      toast.success(mensagem);
+      await atualizarListas();
+      toast.success(sucesso);
     } catch (error) {
-      toast.error(erroDaApi(error));
+      toast.error(mensagemErro(error));
     } finally {
       setOcupado(false);
     }
@@ -93,10 +129,25 @@ export default function ComandasClient() {
   const handleAbrir = (event) => {
     event.preventDefault();
     executar(async () => {
-      const criada = await abrirComanda(nova);
-      setNova({ nome_cliente: '', referencia: '' });
+      const criada = await abrirComanda({
+        nome_cliente: nova.nome_cliente,
+        referencia: nova.referencia,
+        mesa_id: nova.mesa_id ? Number(nova.mesa_id) : null
+      });
       await selecionarComanda(criada.id);
     }, 'Comanda aberta.');
+  };
+
+  const handleMesa = (event) => {
+    event.preventDefault();
+    executar(async () => {
+      await criarMesa({
+        nome: novaMesa.nome,
+        descricao: novaMesa.descricao,
+        capacidade: novaMesa.capacidade === '' ? null : Number(novaMesa.capacidade)
+      });
+      setModal(null);
+    }, 'Mesa cadastrada.');
   };
 
   const handleProduto = (event) => {
@@ -104,7 +155,7 @@ export default function ComandasClient() {
     if (!selecionada) return;
     executar(async () => {
       await lancarProduto(selecionada.id, Number(produtoId), Number(quantidade));
-      await selecionarComanda(selecionada.id);
+      setSelecionada(await detalharComanda(selecionada.id));
       setQuantidade('1');
     }, 'Produto lançado.');
   };
@@ -113,63 +164,61 @@ export default function ComandasClient() {
     event.preventDefault();
     if (!selecionada) return;
     executar(async () => {
-      await lancarAvulso(
-        selecionada.id, avulso.descricao, Number(avulso.quantidade),
-        avulso.preco_unitario.replace(',', '.')
-      );
-      await selecionarComanda(selecionada.id);
+      await lancarAvulso(selecionada.id, avulso.descricao, Number(avulso.quantidade),
+        avulso.preco_unitario.replace(',', '.'));
+      setSelecionada(await detalharComanda(selecionada.id));
       setAvulso({ descricao: '', quantidade: '1', preco_unitario: '' });
-    }, 'Consumo avulso lançado.');
+    }, 'Lançamento registrado.');
   };
 
   const handleRemover = (item) => {
-    if (!selecionada || !window.confirm('Remover este lançamento da comanda?')) return;
+    if (!selecionada || !window.confirm('Estornar este item da comanda?')) return;
     executar(async () => {
       await removerItem(selecionada.id, item.id);
-      await selecionarComanda(selecionada.id);
-    }, 'Lançamento estornado.');
+      setSelecionada(await detalharComanda(selecionada.id));
+    }, 'Item estornado.');
   };
 
   const handleFechar = (event) => {
     event.preventDefault();
-    if (!selecionada || !window.confirm('Confirmar recebimento e fechar a comanda?')) return;
+    if (!selecionada || !window.confirm('Confirmar o pagamento e fechar esta comanda?')) return;
     executar(async () => {
       await fecharComanda(selecionada.id, Number(metodoId));
-      await selecionarComanda(selecionada.id);
+      setSelecionada(await detalharComanda(selecionada.id));
       setMetodoId('');
-    }, 'Pagamento registrado e comanda fechada.');
+    }, 'Comanda fechada. Mesa liberada.');
   };
 
   return (
     <div className={styles.pagina}>
       <header className={styles.cabecalho}>
         <div>
-          <h1>Comandas</h1>
-          <p>Consumos de balcão com fechamento e pagamento registrados.</p>
+          <h1>Gestão de comandas</h1>
+          <p>Atendimento de balcão e ocupação das mesas.</p>
         </div>
-        <button type="button" className={styles.secundario} disabled={carregando || ocupado} onClick={atualizarLista}>
-          Atualizar
+        <button type="button" className={styles.botaoSecundario} onClick={atualizarListas} disabled={ocupado || carregando}>
+          <RefreshCw size={16} aria-hidden="true" /> Atualizar
         </button>
       </header>
 
-      {hasPermission('comandas.criar') && (
-        <form className={styles.abertura} onSubmit={handleAbrir}>
-          <h2>Abrir comanda</h2>
-          <label>Nome do cliente (opcional)
-            <input maxLength={100} value={nova.nome_cliente} onChange={(e) => setNova({ ...nova, nome_cliente: e.target.value })} placeholder="Cliente" />
-          </label>
-          <label>Referência (opcional)
-            <input maxLength={80} value={nova.referencia} onChange={(e) => setNova({ ...nova, referencia: e.target.value })} placeholder="Mesa, balcão ou identificação" />
-          </label>
-          <button type="submit" disabled={ocupado}>Abrir comanda</button>
-        </form>
-      )}
+      {erroLista && <div className={styles.erro} role="alert">{erroLista}</div>}
 
       <div className={styles.grade}>
-        <section className={styles.painel}>
-          <div className={styles.tituloLinha}>
-            <h2>Comandas</h2>
-            <label>
+        <section className={styles.painel} aria-labelledby="titulo-comandas">
+          <div className={styles.painelTopo}>
+            <div className={styles.painelIdentidade}>
+              <ClipboardList size={20} aria-hidden="true" />
+              <h2 id="titulo-comandas">Comandas</h2>
+            </div>
+            {hasPermission('comandas.criar') && (
+              <button className={styles.botaoPrimario} type="button" onClick={() => abrirModalComanda()} disabled={ocupado}>
+                <Plus size={16} aria-hidden="true" /> Abrir comanda
+              </button>
+            )}
+          </div>
+          <div className={styles.subBarra}>
+            <span>{comandas.length} exibidas</span>
+            <label className={styles.filtro}>
               <span className={styles.srOnly}>Filtrar comandas</span>
               <select value={filtro} onChange={(e) => setFiltro(e.target.value)}>
                 <option value="aberta">Abertas</option>
@@ -178,61 +227,167 @@ export default function ComandasClient() {
               </select>
             </label>
           </div>
-          {erroLista && <p role="alert" className={styles.erro}>{erroLista}</p>}
-          {carregando ? <p>Carregando...</p> : comandas.length === 0 ? (
-            <p>Nenhuma comanda encontrada.</p>
-          ) : (
-            <ul className={styles.lista}>
-              {comandas.map((comanda) => (
-                <li key={comanda.id}>
-                  <button
-                    className={selecionada?.id === comanda.id ? styles.ativa : styles.itemComanda}
-                    type="button"
-                    onClick={() => selecionarComanda(comanda.id)}
-                  >
-                    <span><strong>#{comanda.id}</strong> {comanda.referencia || comanda.nome_cliente || 'Sem identificação'}</span>
-                    <small>{moeda(comanda.total)} · {comanda.status}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className={styles.ajuda}>Exibindo até 100 comandas recentes.</p>
+          {carregando ? <p className={styles.estado}>Carregando comandas...</p>
+            : comandas.length === 0 ? <p className={styles.estado}>Nenhuma comanda neste filtro.</p>
+              : (
+                <ul className={styles.listaComandas}>
+                  {comandas.map((comanda) => (
+                    <li key={comanda.id}>
+                      <button type="button" className={styles.cartaoComanda}
+                        onClick={() => selecionarComanda(comanda.id)}
+                      >
+                        <span className={styles.itemTexto}>
+                          <strong>Comanda #{comanda.id}</strong>
+                          <small>{comanda.mesa_nome || 'Balcão'}{comanda.nome_cliente ? ' · ' + comanda.nome_cliente : ''}</small>
+                        </span>
+                        <span className={styles.itemDireita}>
+                          <strong>{moeda(comanda.total)}</strong>
+                          <small className={comanda.status === 'aberta' ? styles.statusAberta : styles.statusFechada}>
+                            {comanda.status === 'aberta' ? 'Aberta' : 'Fechada'}
+                          </small>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+          <p className={styles.rodapeLista}>Até 100 comandas recentes por filtro.</p>
         </section>
 
-        <section className={styles.painel}>
-          {!selecionada ? (
-            <div className={styles.vazio}>
-              <h2>Selecione uma comanda</h2>
-              <p>Abra uma comanda ou selecione uma existente para visualizar consumos.</p>
+        <section className={styles.painel} aria-labelledby="titulo-mesas">
+          <div className={styles.painelTopo}>
+            <div className={styles.painelIdentidade}>
+              <Armchair size={20} aria-hidden="true" />
+              <h2 id="titulo-mesas">Mesas</h2>
             </div>
-          ) : (
-            <>
-              <div className={styles.tituloLinha}>
+            {hasPermission('mesas.criar') && (
+              <button className={styles.botaoPrimario} type="button" onClick={abrirModalMesa} disabled={ocupado}>
+                <Plus size={16} aria-hidden="true" /> Adicionar mesa
+              </button>
+            )}
+          </div>
+          <div className={styles.subBarra}>
+            <span>{mesas.length} mesas cadastradas</span>
+            <span className={styles.legenda}>Livre / Ocupada</span>
+          </div>
+          <div className={styles.gradeMesas}>
+            {hasPermission('comandas.criar') && (
+              <button type="button" className={styles.cartaoMesa} onClick={() => abrirModalComanda()} disabled={ocupado}>
+                <span className={styles.mesaIcone}><ShoppingBag size={20} aria-hidden="true" /></span>
+                <strong>Balcão</strong>
+                <small>Atendimento direto</small>
+              </button>
+            )}
+            {carregando ? <p className={styles.estado}>Carregando mesas...</p>
+              : mesas.length === 0 ? (
+                <p className={styles.estado}>Cadastre uma mesa para começar.</p>
+              ) : mesas.map((mesa) => {
+                const ocupada = Boolean(mesa.comanda_aberta_id);
+                return (
+                  <button
+                    type="button"
+                    key={mesa.id}
+                    className={ocupada ? styles.cartaoMesaOcupada : styles.cartaoMesa}
+                    onClick={() => ocupada
+                      ? selecionarComanda(mesa.comanda_aberta_id)
+                      : abrirModalComanda(mesa.id)}
+                    disabled={ocupado || (!ocupada && !hasPermission('comandas.criar'))}
+                    title={ocupada ? 'Abrir comanda da mesa' : 'Abrir comanda nesta mesa'}
+                  >
+                    <span className={styles.mesaIcone}><Armchair size={20} aria-hidden="true" /></span>
+                    <strong>{mesa.nome}</strong>
+                    <small>{ocupada ? 'Ocupada · #' + mesa.comanda_aberta_id : 'Livre'}</small>
+                    {mesa.capacidade && <span className={styles.capacidade}><Users size={12} aria-hidden="true" /> {mesa.capacidade}</span>}
+                  </button>
+                );
+              })}
+          </div>
+        </section>
+      </div>
+
+      {modal === 'abrir' && (
+        <ComandasModal titulo="Abrir comanda" onClose={() => setModal(null)} ocupado={ocupado}>
+          <form className={styles.formulario} onSubmit={handleAbrir}>
+            <p className={styles.ajuda}>Selecione uma mesa cadastrada ou utilize Balcão para venda direta.</p>
+            <label>Local de atendimento
+              <select value={nova.mesa_id} onChange={(e) => setNova({ ...nova, mesa_id: e.target.value })}>
+                <option value="">Balcão</option>
+                {mesas.map((mesa) => (
+                  <option key={mesa.id} value={mesa.id} disabled={Boolean(mesa.comanda_aberta_id)}>
+                    {mesa.nome}{mesa.comanda_aberta_id ? ' (ocupada)' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>Nome do cliente (opcional)
+              <input value={nova.nome_cliente} maxLength={100} placeholder="Nome para identificar a comanda"
+                onChange={(e) => setNova({ ...nova, nome_cliente: e.target.value })} />
+            </label>
+            <label>Referência (opcional)
+              <input value={nova.referencia} maxLength={80} placeholder="Ex.: pedido para viagem"
+                onChange={(e) => setNova({ ...nova, referencia: e.target.value })} />
+            </label>
+            <div className={styles.acoesModal}>
+              <button type="button" className={styles.botaoSecundario} disabled={ocupado} onClick={() => setModal(null)}>Cancelar</button>
+              <button type="submit" className={styles.botaoPrimario} disabled={ocupado}>Abrir comanda</button>
+            </div>
+          </form>
+        </ComandasModal>
+      )}
+
+      {modal === 'mesa' && (
+        <ComandasModal titulo="Adicionar mesa" onClose={() => setModal(null)} ocupado={ocupado}>
+          <form className={styles.formulario} onSubmit={handleMesa}>
+            <label>Identificação da mesa
+              <input required maxLength={60} value={novaMesa.nome} placeholder="Ex.: Mesa 01"
+                onChange={(e) => setNovaMesa({ ...novaMesa, nome: e.target.value })} />
+            </label>
+            <label>Capacidade (opcional)
+              <input type="number" min="1" max="100" value={novaMesa.capacidade} placeholder="Ex.: 4"
+                onChange={(e) => setNovaMesa({ ...novaMesa, capacidade: e.target.value })} />
+            </label>
+            <label>Descrição (opcional)
+              <input maxLength={160} value={novaMesa.descricao} placeholder="Ex.: próximo à janela"
+                onChange={(e) => setNovaMesa({ ...novaMesa, descricao: e.target.value })} />
+            </label>
+            <div className={styles.acoesModal}>
+              <button type="button" className={styles.botaoSecundario} disabled={ocupado} onClick={() => setModal(null)}>Cancelar</button>
+              <button type="submit" className={styles.botaoPrimario} disabled={ocupado}>Salvar mesa</button>
+            </div>
+          </form>
+        </ComandasModal>
+      )}
+
+      {modal === 'detalhe' && (
+        <ComandasModal titulo={selecionada ? 'Comanda #' + selecionada.id : 'Comanda'}
+          onClose={() => setModal(null)} ocupado={ocupado} amplo
+        >
+          {carregandoDetalhe || !selecionada ? <p className={styles.estado}>Carregando detalhes...</p> : (
+            <div className={styles.detalhe}>
+              <div className={styles.resumo}>
                 <div>
-                  <h2>Comanda #{selecionada.id}</h2>
-                  <p>{selecionada.referencia || selecionada.nome_cliente || 'Sem identificação'} · {selecionada.status}</p>
+                  <span className={styles.ajuda}>{selecionada.mesa_nome || 'Balcão'} · {selecionada.status}</span>
+                  {selecionada.nome_cliente && <p>{selecionada.nome_cliente}</p>}
                 </div>
                 <strong className={styles.total}>{moeda(selecionada.total)}</strong>
               </div>
 
-              <h3>Consumos</h3>
-              {selecionada.itens.length === 0 ? <p>Nenhum lançamento.</p> : (
+              <h3>Itens da comanda</h3>
+              {selecionada.itens.length === 0 ? <p className={styles.estado}>Nenhum item lançado.</p> : (
                 <ul className={styles.itens}>
                   {selecionada.itens.map((item) => (
                     <li key={item.id}>
-                      <div>
+                      <span className={styles.itemTexto}>
                         <strong>{item.quantidade}× {item.descricao}</strong>
                         <small>{moeda(item.preco_unitario)} por unidade</small>
-                      </div>
-                      <div className={styles.itemValor}>
+                      </span>
+                      <span className={styles.itemDireita}>
                         <strong>{moeda(item.subtotal)}</strong>
                         {selecionada.status === 'aberta' && hasPermission('comandas.remover_item') && (
-                          <button className={styles.linkPerigo} type="button" disabled={ocupado} onClick={() => handleRemover(item)}>
-                            Estornar
-                          </button>
+                          <button className={styles.botaoTextoPerigo} type="button" disabled={ocupado}
+                            onClick={() => handleRemover(item)}>Estornar</button>
                         )}
-                      </div>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -240,58 +395,60 @@ export default function ComandasClient() {
 
               {selecionada.status === 'aberta' ? (
                 <>
-                  {hasPermission('comandas.lancar') && (
-                    <form className={styles.formulario} onSubmit={handleProduto}>
-                      <h3>Lançar produto do cardápio</h3>
-                      <label>Produto
-                        <select required value={produtoId} onChange={(e) => setProdutoId(e.target.value)}>
-                          <option value="">Selecione</option>
-                          {produtos.map((produto) => (
-                            <option key={produto.id} value={produto.id}>{produto.nome} · {moeda(produto.preco)}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>Quantidade
-                        <input type="number" min="1" max="1000" required value={quantidade} onChange={(e) => setQuantidade(e.target.value)} />
-                      </label>
-                      <button disabled={ocupado || !produtoId}>Lançar produto</button>
-                    </form>
-                  )}
-
-                  {hasPermission('comandas.lancar_manual') && (
-                    <form className={styles.formulario} onSubmit={handleAvulso}>
-                      <h3>Lançamento avulso</h3>
-                      <p className={styles.ajuda}>Valor manual registrado pelo operador; não calcula peso automaticamente.</p>
-                      <label>Descrição
-                        <input required maxLength={120} value={avulso.descricao} onChange={(e) => setAvulso({ ...avulso, descricao: e.target.value })} />
-                      </label>
-                      <div className={styles.camposDuplos}>
+                  <div className={styles.gradeFormularios}>
+                    {hasPermission('comandas.lancar') && (
+                      <form className={styles.formularioSecundario} onSubmit={handleProduto}>
+                        <h3>Lançar produto</h3>
+                        <label>Produto do cardápio
+                          <select required value={produtoId} onChange={(e) => setProdutoId(e.target.value)}>
+                            <option value="">Selecione</option>
+                            {produtos.map((produto) => (
+                              <option key={produto.id} value={produto.id}>{produto.nome} · {moeda(produto.preco)}</option>
+                            ))}
+                          </select>
+                        </label>
                         <label>Quantidade
-                          <input type="number" min="1" max="1000" required value={avulso.quantidade} onChange={(e) => setAvulso({ ...avulso, quantidade: e.target.value })} />
+                          <input type="number" min="1" max="1000" required value={quantidade}
+                            onChange={(e) => setQuantidade(e.target.value)} />
                         </label>
-                        <label>Preço unitário (R$)
-                          <input required inputMode="decimal" placeholder="0,00" value={avulso.preco_unitario} onChange={(e) => setAvulso({ ...avulso, preco_unitario: e.target.value })} />
+                        <button type="submit" className={styles.botaoPrimario} disabled={ocupado || !produtoId}>Adicionar produto</button>
+                      </form>
+                    )}
+                    {hasPermission('comandas.lancar_manual') && (
+                      <form className={styles.formularioSecundario} onSubmit={handleAvulso}>
+                        <h3>Lançamento avulso</h3>
+                        <label>Descrição
+                          <input required maxLength={120} value={avulso.descricao}
+                            onChange={(e) => setAvulso({ ...avulso, descricao: e.target.value })} />
                         </label>
-                      </div>
-                      <button disabled={ocupado}>Lançar avulso</button>
-                    </form>
-                  )}
+                        <div className={styles.camposDuplos}>
+                          <label>Quantidade
+                            <input type="number" min="1" max="1000" required value={avulso.quantidade}
+                              onChange={(e) => setAvulso({ ...avulso, quantidade: e.target.value })} />
+                          </label>
+                          <label>Valor unitário (R$)
+                            <input required inputMode="decimal" placeholder="0,00" value={avulso.preco_unitario}
+                              onChange={(e) => setAvulso({ ...avulso, preco_unitario: e.target.value })} />
+                          </label>
+                        </div>
+                        <button type="submit" className={styles.botaoPrimario} disabled={ocupado}>Adicionar consumo</button>
+                      </form>
+                    )}
+                  </div>
 
                   {hasPermission('comandas.fechar') && (
-                    <form className={styles.formulario} onSubmit={handleFechar}>
-                      <h3>Receber e fechar</h3>
-                      <p>Total a receber: <strong>{moeda(selecionada.total)}</strong></p>
+                    <form className={styles.fechamento} onSubmit={handleFechar}>
+                      <div>
+                        <h3>Receber e fechar</h3>
+                        <p className={styles.ajuda}>Total a receber: {moeda(selecionada.total)}</p>
+                      </div>
                       <label>Forma de pagamento
                         <select required value={metodoId} onChange={(e) => setMetodoId(e.target.value)}>
                           <option value="">Selecione</option>
-                          {metodos.map((metodo) => (
-                            <option key={metodo.id} value={metodo.id}>{metodo.nome}</option>
-                          ))}
+                          {metodos.map((metodo) => <option key={metodo.id} value={metodo.id}>{metodo.nome}</option>)}
                         </select>
                       </label>
-                      <button type="submit" disabled={ocupado || !metodoId || Number(selecionada.total) <= 0}>
-                        Confirmar pagamento e fechar
-                      </button>
+                      <button type="submit" className={styles.botaoPrimario} disabled={ocupado || !metodoId || Number(selecionada.total) <= 0}>Confirmar pagamento</button>
                     </form>
                   )}
                 </>
@@ -299,13 +456,13 @@ export default function ComandasClient() {
                 <div className={styles.pagamento}>
                   <strong>Pagamento registrado</strong>
                   <p>{selecionada.pagamento?.metodo_nome || 'Forma de pagamento'} · {moeda(selecionada.pagamento?.valor)}</p>
-                  <small>Comanda fechada, sem edição de lançamentos.</small>
+                  <small>Comanda fechada. Não é possível alterar os itens.</small>
                 </div>
               )}
-            </>
+            </div>
           )}
-        </section>
-      </div>
+        </ComandasModal>
+      )}
     </div>
   );
 }
