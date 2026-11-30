@@ -40,6 +40,7 @@ export default function Sidebar({ menuAberto, fecharMenu }) {
     const menuItems = [
         { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
         { label: 'Pedidos', href: '/admin/pedidos', icon: ClipboardList, permissao: 'pedidos.listar' },
+        { label: 'Comandas', href: '/admin/comandas', icon: ClipboardList, permissao: 'comandas.listar' },
         { label: 'Cardápio', href: '/admin/cardapio', icon: ChefHat, permissao: 'cardapio.listar' },
         { label: 'Alimentos', href: '/admin/alimentos', icon: Utensils, permissao: 'alimentos.listar' },
         { label: 'Categorias Alimentos', href: '/admin/categorias-alimentos', icon: Tags, permissao: 'categorias_alimentos.listar' },
