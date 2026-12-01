@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Armchair, ClipboardList, Plus, RefreshCw, ShoppingBag, Users } from 'lucide-react';
+import { Armchair, ChevronDown, ClipboardList, Plus, RefreshCw, ShoppingBag, Users } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuthContext } from '@/context/AuthContext.js';
 import { buscarProdutosCardapio } from '@/services/produtosService.js';
@@ -264,6 +264,7 @@ export default function ComandasClient() {
                   <option value="fechada">Fechadas</option>
                   <option value="">Todas</option>
                 </select>
+                <ChevronDown size={16} className={styles.iconeFiltro} aria-hidden="true" />
               </label>
               {hasPermission('comandas.criar') && (
                 <button className={styles.botaoPrimario} type="button" onClick={() => abrirModalComanda()} disabled={ocupado}>
@@ -320,6 +321,7 @@ export default function ComandasClient() {
                   <option value="livres">Livres</option>
                   <option value="ocupadas">Ocupadas</option>
                 </select>
+                <ChevronDown size={16} className={styles.iconeFiltro} aria-hidden="true" />
               </label>
               {hasPermission('mesas.criar') && (
                 <button className={styles.botaoPrimario} type="button" onClick={abrirModalMesa} disabled={ocupado}>
