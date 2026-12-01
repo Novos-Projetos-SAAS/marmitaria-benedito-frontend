@@ -1,6 +1,7 @@
 import Can from '@/components/ui/can/index.jsx';
 import AccessDenied from '@/components/ui/accessDenied/index.jsx';
 import ComandasClient from './ComandasClient.jsx';
+import pageStyles from '../pedidos/page.module.css';
 
 export const metadata = {
   title: 'Benedito | Comandas',
@@ -10,7 +11,9 @@ export const metadata = {
 export default function ComandasPage() {
   return (
     <Can perform="comandas.listar" fallback={<AccessDenied />}>
-      <ComandasClient />
+      <div className={pageStyles.container}>
+        <ComandasClient />
+      </div>
     </Can>
   );
 }
