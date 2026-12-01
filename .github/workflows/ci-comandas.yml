@@ -1,0 +1,19 @@
+name: Testes Benedito Frontend
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/comandas-mvp]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      # O lint global apresenta erros anteriores ao módulo (registrados no PR).
+      - run: npx eslint 'src/app/(dashboard)/admin/comandas' src/services/comandasService.js src/components/sidebar/page.jsx
+      - run: npm run build
