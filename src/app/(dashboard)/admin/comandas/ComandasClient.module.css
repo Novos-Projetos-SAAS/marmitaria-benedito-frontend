@@ -132,9 +132,24 @@
 }
 
 .filtro {
+  position: relative;
   width: 132px;
   flex: 0 1 132px;
   min-width: 106px;
+}
+
+.pagina .filtro select {
+  appearance: none;
+  padding-right: 36px;
+}
+
+.iconeFiltro {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: #71717a;
+  pointer-events: none;
 }
 .legenda { color: #71717a; }
 .listaComandas { display: grid; gap: 8px; padding: 12px; max-height: 570px; overflow-y: auto; }
