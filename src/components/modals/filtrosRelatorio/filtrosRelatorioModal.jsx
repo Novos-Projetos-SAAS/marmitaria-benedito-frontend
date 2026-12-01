@@ -3,7 +3,23 @@ import React, { useState } from 'react';
 import styles from './filtrosRelatorioModal.module.css';
 
 export default function ModalFiltrosRelatorio({ relatorio, acao, onClose, onConfirm, loading }) {
-    const [filtrosSelecionados, setFiltrosSelecionados] = useState({});
+    const [filtrosSelecionados, setFiltrosSelecionados] = useState(() => {
+        // Pré-seleciona o mês atual somente nos relatórios novos,
+        // que exigem período. Preserva o comportamento dos legados.
+        if (!relatorio.filtros_config?.some((filtro) => filtro.tipo === 'date' && filtro.obrigatorio)) {
+            return {};
+        }
+        const hoje = new Date();
+        const dataLocal = (data) => [
+            data.getFullYear(),
+            String(data.getMonth() + 1).padStart(2, '0'),
+            String(data.getDate()).padStart(2, '0')
+        ].join('-');
+        return {
+            data_inicio: dataLocal(new Date(hoje.getFullYear(), hoje.getMonth(), 1)),
+            data_fim: dataLocal(hoje)
+        };
+    });
 
     // Transforma "pdf" em "PDF", "excel" em "Excel", etc para os textos
     const acaoLabel = acao === 'pdf' ? 'PDF' : acao === 'excel' ? 'Excel' : 'Impressão';
@@ -15,7 +31,13 @@ export default function ModalFiltrosRelatorio({ relatorio, acao, onClose, onConf
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        onConfirm(filtrosSelecionados);
+        const filtros = { ...filtrosSelecionados };
+        relatorio.filtros_config?.forEach((filtro) => {
+            if (filtro.tipo === 'select' && !filtros[filtro.nome] && filtro.opcoes?.includes('todos')) {
+                filtros[filtro.nome] = 'todos';
+            }
+        });
+        onConfirm(filtros);
     };
 
     return (
@@ -23,7 +45,8 @@ export default function ModalFiltrosRelatorio({ relatorio, acao, onClose, onConf
             <div className={styles.modal}>
                 <h2 className={styles.titulo}>Filtros: {relatorio.nome}</h2>
                 <p className={styles.subtitulo}>
-                    Preencha os filtros para gerar o seu documento ({acaoLabel}).
+                    {relatorio.descricao || 'Preencha os filtros para gerar o documento.'}
+                    {' '}({acaoLabel})
                 </p>
 
                 <form onSubmit={handleSubmit} className={styles.form}>
@@ -35,8 +58,8 @@ export default function ModalFiltrosRelatorio({ relatorio, acao, onClose, onConf
                                 <select 
                                     className={styles.input}
                                     onChange={(e) => handleMudanca(filtro.nome, e.target.value)}
-                                    value={filtrosSelecionados[filtro.nome] || ''}
-                                    required
+                                    value={filtrosSelecionados[filtro.nome] || (filtro.opcoes?.includes('todos') ? 'todos' : '')}
+                                    required={Boolean(filtro.obrigatorio) || !filtro.opcoes?.includes('todos')}
                                 >
                                     <option value="" disabled>Selecione...</option>
                                     {filtro.opcoes.map(op => (
@@ -49,6 +72,7 @@ export default function ModalFiltrosRelatorio({ relatorio, acao, onClose, onConf
                                     type={filtro.tipo} 
                                     onChange={(e) => handleMudanca(filtro.nome, e.target.value)}
                                     value={filtrosSelecionados[filtro.nome] || ''}
+                                    required={Boolean(filtro.obrigatorio)}
                                 />
                             )}
                         </div>
