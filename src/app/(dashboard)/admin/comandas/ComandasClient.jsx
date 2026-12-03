@@ -15,18 +15,11 @@ import {
 } from '@/services/comandasService.js';
 import ComandasModal from './ComandasModal.jsx';
 import styles from './ComandasClient.module.css';
+import { paraCentavos, recalcularPagamentoRestante } from './pagamentosRestante.mjs';
 
 const moeda = (valor) => Number(valor || 0).toLocaleString('pt-BR', {
   style: 'currency', currency: 'BRL'
 });
-
-// Valores do formulário são comparados em centavos, nunca por igualdade de floats.
-const paraCentavos = (valor) => {
-  const texto = String(valor ?? '').trim().replace(',', '.');
-  if (!/^\d{1,7}(\.\d{1,2})?$/.test(texto)) return null;
-  const [inteiro, centavos = ''] = texto.split('.');
-  return Number(inteiro) * 100 + Number(centavos.padEnd(2, '0'));
-};
 
 const solicitarConfirmacao = async ({ titulo, texto, conteudo, perigo = false }) => {
   const resultado = await Swal.fire({
@@ -271,8 +264,34 @@ export default function ComandasClient() {
     new Set(metodosIds).size === pagamentos.length &&
     saldoPagamento === 0;
   const atualizarParcela = (indice, campo, valor) => {
-    setPagamentos((anterior) => anterior.map((item, i) =>
-      i === indice ? { ...item, [campo]: valor } : item
+    setPagamentos((anterior) => recalcularPagamentoRestante(
+      anterior.map((item, i) => i === indice
+        ? { ...item, [campo]: valor,
+            // Editar manualmente o valor desliga o preenchimento automático.
+            ...(campo === 'valor' ? { preencherRestante: false } : {}) }
+        : item
+      ),
+      totalAReceber
+    ));
+  };
+
+  const alternarRestante = (indice, marcado) => {
+    setPagamentos((anterior) => recalcularPagamentoRestante(
+      anterior.map((item, i) => ({
+        ...item,
+        // Uma única forma pode usar automaticamente o saldo disponível.
+        preencherRestante: marcado && i === indice
+      })),
+      totalAReceber
+    ));
+  };
+
+  const removerParcela = (indice) => {
+    setPagamentos((anterior) => recalcularPagamentoRestante(
+      anterior.filter((_, i) => i !== indice).map((item, i) => (
+        i === 0 ? { ...item, preencherRestante: false } : item
+      )),
+      totalAReceber
     ));
   };
 
@@ -917,14 +936,24 @@ export default function ComandasClient() {
                                 ))}
                               </select>
                             </label>
-                            <label>Valor (R$)
-                              <input required inputMode="decimal" placeholder="Ex.: 30,00"
-                                value={pagamento.valor}
-                                onChange={(e) => atualizarParcela(indice, 'valor', e.target.value)} />
-                            </label>
+                            <div className={styles.campoValorPagamento}>
+                              <label>Valor (R$)
+                                <input required inputMode="decimal" placeholder="Ex.: 30,00"
+                                  value={pagamento.valor}
+                                  readOnly={Boolean(pagamento.preencherRestante)}
+                                  onChange={(e) => atualizarParcela(indice, 'valor', e.target.value)} />
+                              </label>
+                              {indice > 0 && (
+                                <label className={styles.preencherRestante}>
+                                  <input type="checkbox" checked={Boolean(pagamento.preencherRestante)}
+                                    onChange={(e) => alternarRestante(indice, e.target.checked)} />
+                                  <span>Preencher valor restante</span>
+                                </label>
+                              )}
+                            </div>
                             {pagamentos.length > 1 && (
                               <button type="button" className={styles.removerForma}
-                                onClick={() => setPagamentos((atual) => atual.filter((_, i) => i !== indice))}>
+                                onClick={() => removerParcela(indice)}>
                                 Remover
                               </button>
                             )}
