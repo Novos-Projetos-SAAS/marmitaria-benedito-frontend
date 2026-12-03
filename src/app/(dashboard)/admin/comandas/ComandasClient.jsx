@@ -28,10 +28,10 @@ const paraCentavos = (valor) => {
   return Number(inteiro) * 100 + Number(centavos.padEnd(2, '0'));
 };
 
-const solicitarConfirmacao = async ({ titulo, texto, perigo = false }) => {
+const solicitarConfirmacao = async ({ titulo, texto, conteudo, perigo = false }) => {
   const resultado = await Swal.fire({
     title: titulo,
-    text: texto,
+    ...(conteudo ? { html: conteudo } : { text: texto }),
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: perigo ? '#dc2626' : '#ea580c',
@@ -42,6 +42,45 @@ const solicitarConfirmacao = async ({ titulo, texto, perigo = false }) => {
     focusCancel: perigo
   });
   return resultado.isConfirmed;
+};
+
+// Monta o resumo com textContent, sem interpretar nomes de métodos como HTML.
+const montarResumoRecebimento = (parcelas, total) => {
+  const resumo = document.createElement('div');
+  resumo.className = styles.confirmacaoRecebimento;
+
+  const introducao = document.createElement('p');
+  introducao.className = styles.confirmacaoIntroducao;
+  introducao.textContent = 'Confira as formas de pagamento:';
+  resumo.appendChild(introducao);
+
+  const lista = document.createElement('ul');
+  lista.className = styles.confirmacaoLista;
+  parcelas.forEach(({ nome, valor }) => {
+    const linha = document.createElement('li');
+    const metodo = document.createElement('span');
+    metodo.textContent = nome;
+    const quantia = document.createElement('strong');
+    quantia.textContent = moeda(valor);
+    linha.append(metodo, quantia);
+    lista.appendChild(linha);
+  });
+  resumo.appendChild(lista);
+
+  const totalLinha = document.createElement('div');
+  totalLinha.className = styles.confirmacaoTotal;
+  const rotuloTotal = document.createElement('span');
+  rotuloTotal.textContent = 'Total recebido';
+  const valorTotal = document.createElement('strong');
+  valorTotal.textContent = moeda(total);
+  totalLinha.append(rotuloTotal, valorTotal);
+  resumo.appendChild(totalLinha);
+
+  const aviso = document.createElement('p');
+  aviso.className = styles.confirmacaoAviso;
+  aviso.textContent = 'Ao confirmar, a comanda será fechada e a mesa liberada.';
+  resumo.appendChild(aviso);
+  return resumo;
 };
 
 const mensagemErro = (error) => {
@@ -365,15 +404,16 @@ export default function ComandasClient() {
   const handleFechar = async (event) => {
     event.preventDefault();
     if (!selecionada || !pagamentosValidos) return;
-    const descricao = pagamentos.map((item, indice) => {
+    const parcelas = pagamentos.map((item, indice) => {
       const metodo = metodos.find((m) => String(m.id) === String(item.metodo_pagamento_id));
-      return (metodo?.nome || 'Método') + ': ' +
-        moeda(valoresPagamentos[indice] / 100);
-    }).join('\n');
+      return {
+        nome: metodo?.nome || 'Forma de pagamento',
+        valor: valoresPagamentos[indice] / 100
+      };
+    });
     const confirmado = await solicitarConfirmacao({
       titulo: 'Confirmar recebimento?',
-      texto: descricao + '\nTotal: ' + moeda(totalAReceber / 100) +
-        '\nA comanda será fechada e a mesa liberada.'
+      conteudo: montarResumoRecebimento(parcelas, totalAReceber / 100)
     });
     if (!confirmado) return;
     executar(async () => {
