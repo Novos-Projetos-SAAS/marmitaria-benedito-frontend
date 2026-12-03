@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Armchair, ChevronDown, ClipboardList, Pencil, Plus, RefreshCw, ShoppingBag, Settings2 } from 'lucide-react';
+import { Armchair, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ClipboardList, Pencil, Plus, RefreshCw, ShoppingBag, Settings2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import { useAuthContext } from '@/context/AuthContext.js';
@@ -102,6 +102,11 @@ export default function ComandasClient() {
   const [motivoCancelar, setMotivoCancelar] = useState('');
   const [devolucaoRealizada, setDevolucaoRealizada] = useState(false);
   const [comandas, setComandas] = useState([]);
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(20);
+  const [paginacao, setPaginacao] = useState({
+    page: 1, per_page: 20, total: 0, total_pages: 1
+  });
   const [mesas, setMesas] = useState([]);
   const [selecionada, setSelecionada] = useState(null);
   const [modal, setModal] = useState(null);
@@ -124,11 +129,18 @@ export default function ComandasClient() {
     const atual = ++requisicaoAtual.current;
     setCarregando(true);
     try {
-      const [dadosComandas, dadosMesas] = await Promise.all([
-        listarComandas(filtro), listarMesas()
+      const [resultadoComandas, dadosMesas] = await Promise.all([
+        listarComandas(filtro, pagina, porPagina), listarMesas()
       ]);
       if (atual !== requisicaoAtual.current) return;
-      setComandas(dadosComandas || []);
+      setComandas(resultadoComandas.comandas);
+      setPaginacao(resultadoComandas.paginacao);
+      // Se itens foram removidos/fechados na última página, a API
+      // reposiciona a listagem na última página disponível.
+      setPagina((atualPagina) => (
+        atualPagina === resultadoComandas.paginacao.page
+          ? atualPagina : resultadoComandas.paginacao.page
+      ));
       setMesas(dadosMesas || []);
       setErroLista('');
     } catch (error) {
@@ -136,7 +148,7 @@ export default function ComandasClient() {
     } finally {
       if (atual === requisicaoAtual.current) setCarregando(false);
     }
-  }, [filtro]);
+  }, [filtro, pagina, porPagina]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => { atualizarListas(); }, 0);
@@ -464,7 +476,8 @@ export default function ComandasClient() {
             <div className={styles.acoesPainel}>
               <label className={styles.filtro}>
                 <span className={styles.srOnly}>Filtrar comandas</span>
-                <select aria-label="Filtrar comandas" value={filtro} onChange={(e) => setFiltro(e.target.value)}>
+                <select aria-label="Filtrar comandas" value={filtro}
+                  onChange={(e) => { setPagina(1); setFiltro(e.target.value); }}>
                   <option value="aberta">Abertas</option>
                   <option value="fechada">Fechadas</option>
                   <option value="cancelada">Canceladas</option>
@@ -480,7 +493,11 @@ export default function ComandasClient() {
             </div>
           </div>
           <div className={styles.subBarra}>
-            <span>{comandas.length} exibidas</span>
+            <span aria-live="polite">
+              {paginacao.total === 0
+                ? 'Nenhuma comanda neste filtro'
+                : `Exibindo ${(paginacao.page - 1) * paginacao.per_page + 1}–${(paginacao.page - 1) * paginacao.per_page + comandas.length} de ${paginacao.total} comandas`}
+            </span>
           </div>
           {carregando ? <p className={styles.estado}>Carregando comandas...</p>
             : comandas.length === 0 ? <p className={styles.estado}>Nenhuma comanda neste filtro.</p>
@@ -511,7 +528,48 @@ export default function ComandasClient() {
                   ))}
                 </ul>
               )}
-          <p className={styles.rodapeLista}>Até 100 comandas recentes por filtro.</p>
+          <nav className={styles.paginacao} aria-label="Paginação das comandas">
+            <label className={styles.filtro}>
+              <span className={styles.srOnly}>Comandas por página</span>
+              <select aria-label="Comandas por página" value={porPagina}
+                onChange={(e) => { setPagina(1); setPorPagina(Number(e.target.value)); }}
+                disabled={carregando}>
+                <option value={20}>20 por página</option>
+                <option value={50}>50 por página</option>
+                <option value={100}>100 por página</option>
+              </select>
+              <ChevronDown size={16} className={styles.iconeFiltro} aria-hidden="true" />
+            </label>
+            <div className={styles.navegacaoPaginas}>
+              <button type="button" className={styles.controlePagina}
+                onClick={() => setPagina(1)}
+                aria-label="Primeira página" title="Primeira página"
+                disabled={ocupado || carregando || paginacao.page <= 1}>
+                <ChevronsLeft size={18} aria-hidden="true" />
+              </button>
+              <button type="button" className={styles.controlePagina}
+                onClick={() => setPagina((atual) => Math.max(1, atual - 1))}
+                aria-label="Página anterior" title="Página anterior"
+                disabled={ocupado || carregando || paginacao.page <= 1}>
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+              <span className={styles.indicadorPagina} aria-live="polite">
+                {paginacao.page} de {paginacao.total_pages}
+              </span>
+              <button type="button" className={styles.controlePagina}
+                onClick={() => setPagina((atual) => Math.min(paginacao.total_pages, atual + 1))}
+                aria-label="Próxima página" title="Próxima página"
+                disabled={ocupado || carregando || paginacao.page >= paginacao.total_pages}>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+              <button type="button" className={styles.controlePagina}
+                onClick={() => setPagina(paginacao.total_pages)}
+                aria-label="Última página" title="Última página"
+                disabled={ocupado || carregando || paginacao.page >= paginacao.total_pages}>
+                <ChevronsRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </nav>
         </section>
 
         <section className={styles.painel} aria-labelledby="titulo-mesas">
