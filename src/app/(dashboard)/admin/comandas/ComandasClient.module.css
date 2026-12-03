@@ -514,11 +514,43 @@
 .linhaPagamento {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: start;
   gap: 10px;
 }
 .linhaPagamento label { min-width: 0; }
+.campoValorPagamento {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pagina .preencherRestante {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: #52525b;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pagina .preencherRestante input[type="checkbox"] {
+  width: 19px;
+  min-width: 19px;
+  height: 19px;
+  margin: 0;
+  padding: 0;
+  accent-color: #ea580c;
+  cursor: pointer;
+}
+.pagina .campoValorPagamento input[readonly] {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #9a3412;
+  font-weight: 700;
+}
 .pagina .removerForma {
+  margin-top: 27px;
   min-height: 44px;
   border: 1px solid #fecaca;
   background: #fff1f2;
@@ -668,7 +700,7 @@
   .modalCorpo { padding: 16px; }
   .gradeFormularios { grid-template-columns: minmax(0, 1fr); }
   .linhaPagamento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .linhaPagamento .removerForma { grid-column: 1 / -1; }
+  .linhaPagamento .removerForma { grid-column: 1 / -1; margin-top: 0; }
   .saldoPagamento { justify-items: start; }
   .acoesModal { flex-direction: column-reverse; }
   .acoesModal button, .fechamento button { width: 100%; }
