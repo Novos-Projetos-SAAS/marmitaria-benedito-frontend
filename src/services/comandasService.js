@@ -38,9 +38,15 @@ export async function criarMesa(dados, chave = null) {
   return response.data.data;
 }
 
-export async function listarComandas(status = '') {
-  const response = await api.get('/comandas', { params: status ? { status } : {} });
-  return response.data.data;
+export async function listarComandas(status = '', pagina = 1, porPagina = 20) {
+  const response = await api.get('/comandas', {
+    params: { ...(status ? { status } : {}), page: pagina, per_page: porPagina }
+  });
+  const paginacao = response.data.pagination;
+  if (!paginacao || !Number.isInteger(paginacao.total_pages)) {
+    throw new Error('API de comandas desatualizada. Atualize o backend para consultar todas as páginas.');
+  }
+  return { comandas: response.data.data, paginacao };
 }
 
 export async function detalharComanda(id) {
