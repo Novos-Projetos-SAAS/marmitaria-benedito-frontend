@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Armchair, ChevronDown, ClipboardList, Pencil, Plus, RefreshCw, ShoppingBag, Settings2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Swal from 'sweetalert2';
 import { useAuthContext } from '@/context/AuthContext.js';
 import { buscarProdutosCardapio } from '@/services/produtosService.js';
 import { buscarMetodosDePagamento } from '@/services/metodosPagamentoService.js';
@@ -18,6 +19,30 @@ import styles from './ComandasClient.module.css';
 const moeda = (valor) => Number(valor || 0).toLocaleString('pt-BR', {
   style: 'currency', currency: 'BRL'
 });
+
+// Valores do formulário são comparados em centavos, nunca por igualdade de floats.
+const paraCentavos = (valor) => {
+  const texto = String(valor ?? '').trim().replace(',', '.');
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(texto)) return null;
+  const [inteiro, centavos = ''] = texto.split('.');
+  return Number(inteiro) * 100 + Number(centavos.padEnd(2, '0'));
+};
+
+const solicitarConfirmacao = async ({ titulo, texto, perigo = false }) => {
+  const resultado = await Swal.fire({
+    title: titulo,
+    text: texto,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: perigo ? '#dc2626' : '#ea580c',
+    cancelButtonColor: '#71717a',
+    confirmButtonText: perigo ? 'Sim, confirmar' : 'Confirmar',
+    cancelButtonText: 'Voltar',
+    reverseButtons: true,
+    focusCancel: perigo
+  });
+  return resultado.isConfirmed;
+};
 
 const mensagemErro = (error) => {
   if (error?.code === 'ERR_NETWORK') {
@@ -52,7 +77,7 @@ export default function ComandasClient() {
   const [produtoId, setProdutoId] = useState('');
   const [quantidade, setQuantidade] = useState('1');
   const [pesagem, setPesagem] = useState({ descricao: 'Buffet por peso', peso_kg: '' });
-  const [metodoId, setMetodoId] = useState('');
+  const [pagamentos, setPagamentos] = useState([{ metodo_pagamento_id: '', valor: '' }]);
   const requisicaoAtual = useRef(0);
   const chavesReenvio = useRef(new Map());
 
@@ -140,6 +165,10 @@ export default function ComandasClient() {
     try {
       const dados = await detalharComanda(id);
       setSelecionada(dados);
+      setPagamentos([{
+        metodo_pagamento_id: '',
+        valor: Number(dados.total) > 0 ? String(dados.total) : ''
+      }]);
     } catch (error) {
       toast.error(mensagemErro(error));
       setModal(null);
@@ -173,6 +202,22 @@ export default function ComandasClient() {
   const totalPeso = precoKg && gramasDigitadas
     ? Math.round(gramasDigitadas * Math.round(Number(precoKg) * 100) / 1000) / 100
     : null;
+
+  const totalAReceber = paraCentavos(selecionada?.total);
+  const valoresPagamentos = pagamentos.map((pagamento) => paraCentavos(pagamento.valor));
+  const todasParcelasValidas = valoresPagamentos.every((valor) => valor !== null && valor > 0);
+  const somaPagamentos = valoresPagamentos.reduce((soma, valor) => soma + (valor || 0), 0);
+  const saldoPagamento = (totalAReceber ?? 0) - somaPagamentos;
+  const metodosIds = pagamentos.map((item) => String(item.metodo_pagamento_id));
+  const pagamentosValidos = totalAReceber > 0 && todasParcelasValidas &&
+    metodosIds.every((id) => id !== '') &&
+    new Set(metodosIds).size === pagamentos.length &&
+    saldoPagamento === 0;
+  const atualizarParcela = (indice, campo, valor) => {
+    setPagamentos((anterior) => anterior.map((item, i) =>
+      i === indice ? { ...item, [campo]: valor } : item
+    ));
+  };
 
   const mesasVisiveis = mesas.filter((mesa) =>
     filtroMesas === 'todas' ||
@@ -255,8 +300,14 @@ export default function ComandasClient() {
     }, 'Mesa atualizada.');
   };
 
-  const handleDesativarMesa = () => {
-    if (!mesaEditada || !window.confirm('Desativar esta mesa? Ela não aparecerá mais no atendimento.')) return;
+  const handleDesativarMesa = async () => {
+    if (!mesaEditada) return;
+    const confirmado = await solicitarConfirmacao({
+      titulo: 'Desativar mesa?',
+      texto: 'A mesa deixará de aparecer no atendimento. O histórico será mantido.',
+      perigo: true
+    });
+    if (!confirmado) return;
     executar(async () => {
       await requisitar('desativar-mesa:' + mesaEditada.id, {}, (chave) =>
         desativarMesa(mesaEditada.id, chave));
@@ -276,9 +327,15 @@ export default function ComandasClient() {
     }, 'Preço por kg atualizado.');
   };
 
-  const handleCancelar = (event) => {
+  const handleCancelar = async (event) => {
     event.preventDefault();
-    if (!selecionada || !window.confirm('Confirmar o cancelamento da comanda? Essa ação não pode ser desfeita.')) return;
+    if (!selecionada) return;
+    const confirmado = await solicitarConfirmacao({
+      titulo: 'Cancelar comanda #' + selecionada.id + '?',
+      texto: 'A operação ficará registrada e será retirada do faturamento. Não é possível desfazer.',
+      perigo: true
+    });
+    if (!confirmado) return;
     executar(async () => {
       const id = selecionada.id;
       const dados = { motivo: motivoCancelar,
@@ -289,8 +346,14 @@ export default function ComandasClient() {
     }, 'Comanda cancelada e registrada no relatório de canceladas.');
   };
 
-  const handleRemover = (item) => {
-    if (!selecionada || !window.confirm('Estornar este item da comanda?')) return;
+  const handleRemover = async (item) => {
+    if (!selecionada) return;
+    const confirmado = await solicitarConfirmacao({
+      titulo: 'Estornar item?',
+      texto: 'O item "' + item.descricao + '" será retirado do total da comanda.',
+      perigo: true
+    });
+    if (!confirmado) return;
     executar(async () => {
       const id = selecionada.id;
       await requisitar('remover:' + id + ':' + item.id, {}, (chave) =>
@@ -299,16 +362,32 @@ export default function ComandasClient() {
     }, 'Item estornado.');
   };
 
-  const handleFechar = (event) => {
+  const handleFechar = async (event) => {
     event.preventDefault();
-    if (!selecionada || !window.confirm('Confirmar o pagamento e fechar esta comanda?')) return;
+    if (!selecionada || !pagamentosValidos) return;
+    const descricao = pagamentos.map((item, indice) => {
+      const metodo = metodos.find((m) => String(m.id) === String(item.metodo_pagamento_id));
+      return (metodo?.nome || 'Método') + ': ' +
+        moeda(valoresPagamentos[indice] / 100);
+    }).join('\n');
+    const confirmado = await solicitarConfirmacao({
+      titulo: 'Confirmar recebimento?',
+      texto: descricao + '\nTotal: ' + moeda(totalAReceber / 100) +
+        '\nA comanda será fechada e a mesa liberada.'
+    });
+    if (!confirmado) return;
     executar(async () => {
       const id = selecionada.id;
-      const dados = { metodo_pagamento_id: Number(metodoId) };
+      const dados = {
+        pagamentos: pagamentos.map((item, indice) => ({
+          metodo_pagamento_id: Number(item.metodo_pagamento_id),
+          valor: (valoresPagamentos[indice] / 100).toFixed(2)
+        }))
+      };
       await requisitar('fechar:' + id, dados, (chave) =>
-        fecharComanda(id, dados.metodo_pagamento_id, chave));
-      setSelecionada(await detalharComanda(selecionada.id));
-      setMetodoId('');
+        fecharComanda(id, dados.pagamentos, chave));
+      setSelecionada(await detalharComanda(id));
+      setPagamentos([{ metodo_pagamento_id: '', valor: '' }]);
     }, 'Comanda fechada. Mesa liberada.');
   };
 
