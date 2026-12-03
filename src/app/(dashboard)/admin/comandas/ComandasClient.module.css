@@ -215,7 +215,7 @@
   background: #fff;
   color: #71717a;
   box-shadow: 0 3px 10px rgba(24, 24, 27, 0.05);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .pagina .cartaoMesaOcupada {
@@ -331,7 +331,6 @@
 @media (hover: hover) and (pointer: fine) {
   .pagina .cartaoMesa:hover:not(:disabled),
   .pagina .cartaoMesaOcupada:hover:not(:disabled) {
-    transform: translateY(-2px);
     border-color: #fb923c;
     box-shadow: 0 9px 18px rgba(24, 24, 27, 0.13);
   }
@@ -484,4 +483,170 @@
 @media (max-width: 380px) {
   .acoesPainel { flex-wrap: wrap; }
   .acoesPainel .filtro, .acoesPainel .botaoPrimario { flex: 1 1 100%; }
+}
+
+
+/* Operação presencial: sem deslocamento de cartões no hover. */
+.acoesCabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.statusCancelada {
+  border-radius: 6px;
+  padding: 3px 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.mesaItem {
+  position: relative;
+  min-width: 0;
+}
+.mesaItem > .cartaoMesa,
+.mesaItem > .cartaoMesaOcupada {
+  height: 100%;
+}
+.pagina .editarMesa {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #52525b;
+}
+.pagina .editarMesa:hover:not(:disabled) {
+  border-color: #ea580c;
+  color: #c2410c;
+}
+.pagina .mesaItem .cartaoMesaOcupada + .editarMesa {
+  border-color: #52525b;
+  background: #3f3f46;
+  color: #f4f4f5;
+}
+.pagina .mesaItem .cartaoMesaOcupada + .editarMesa:hover:not(:disabled) {
+  background: #52525b;
+}
+.produtoSelecionado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  background: #fff7ed;
+  font-size: 0.82rem;
+}
+.pagina .produtoSelecionado button {
+  border: none;
+  border-radius: 6px;
+  background: #ffedd5;
+  color: #9a3412;
+  padding: 7px 10px;
+}
+.resultadosBusca {
+  max-height: 190px;
+  overflow-y: auto;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+}
+.resultadosBusca li + li {
+  border-top: 1px solid #f4f4f5;
+}
+.pagina .resultadosBusca button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  color: #18181b;
+  background: #fff;
+  border: 0;
+}
+.pagina .resultadosBusca button:hover,
+.pagina .resultadosBusca button:focus-visible {
+  background: #fff7ed;
+}
+.resultadosBusca strong { flex-shrink: 0; color: #c2410c; }
+.precoPorKg {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #52525b;
+}
+.precoPorKg strong {
+  font-size: 1.05rem;
+  color: #c2410c;
+}
+.erroPreco {
+  font-size: 0.8rem;
+  color: #b91c1c;
+}
+.areaCancelar {
+  border-top: 1px solid #e4e4e7;
+  padding-top: 16px;
+}
+.areaCancelar .formulario { gap: 12px; }
+.formulario textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+  color: #18181b;
+}
+.pagina .formulario textarea:focus-visible {
+  outline: 3px solid rgba(234, 88, 12, 0.35);
+  outline-offset: 2px;
+}
+.pagina .checkDevolucao {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.pagina .checkDevolucao input {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.pagina .botaoPerigo {
+  min-height: 44px;
+  border: 1px solid #b91c1c;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #b91c1c;
+  color: #fff;
+  font-weight: 700;
+}
+.pagina .botaoPerigo:not(:disabled):hover {
+  background: #991b1b;
+}
+@media (max-width: 640px) {
+  .acoesCabecalho { width: 100%; }
+  .acoesCabecalho button { flex: 1 1 150px; }
+  .resultadosBusca button { flex-wrap: wrap; }
+  .areaCancelar .acoesModal { align-items: stretch; }
 }
