@@ -274,15 +274,10 @@
 }
 
 .mesaValor {
-  display: block;
-  max-width: 100%;
-  padding-top: 5px;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  color: #fed7aa;
-  font-size: clamp(1.08rem, 1.5vw, 1.3rem);
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -422,7 +417,7 @@
   border-radius: 8px;
 }
 .resumo p { margin-top: 4px; font-weight: 600; font-size: 0.875rem; }
-.total { font-weight: 900; font-size: 1.5rem; letter-spacing: -0.02em; color: #c2410c; font-variant-numeric: tabular-nums; }
+.total { font-weight: 700; font-size: 1.25rem; color: #ea580c; }
 .itens { border-top: 1px solid #e4e4e7; }
 .itens li {
   padding: 12px 0;
@@ -656,8 +651,11 @@
   color: #52525b;
 }
 .precoPorKg strong {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.2;
   color: #c2410c;
+  font-variant-numeric: tabular-nums;
 }
 .erroPreco {
   font-size: 0.8rem;
