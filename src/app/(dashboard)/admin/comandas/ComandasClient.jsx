@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Armchair, ChevronDown, ClipboardList, Plus, RefreshCw, ShoppingBag, Users } from 'lucide-react';
+import { Armchair, ChevronDown, ClipboardList, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuthContext } from '@/context/AuthContext.js';
 import { buscarProdutosCardapio } from '@/services/produtosService.js';
@@ -336,10 +336,17 @@ export default function ComandasClient() {
           </div>
           <div className={styles.gradeMesas}>
             {filtroMesas === 'todas' && hasPermission('comandas.criar') && (
-              <button type="button" className={styles.cartaoMesa} onClick={() => abrirModalComanda()} disabled={ocupado}>
-                <span className={styles.mesaIcone}><ShoppingBag size={20} aria-hidden="true" /></span>
-                <strong>Balcão</strong>
-                <small>Atendimento direto</small>
+              <button
+                type="button"
+                className={`${styles.cartaoMesa} ${styles.cartaoBalcao}`}
+                onClick={() => abrirModalComanda()}
+                disabled={ocupado}
+                aria-label="Balcão: abrir comanda para atendimento direto"
+              >
+                <span className={styles.mesaRotulo}>ATENDIMENTO</span>
+                <ShoppingBag size={22} className={styles.iconeBalcao} aria-hidden="true" />
+                <strong className={styles.nomeBalcao}>Balcão</strong>
+                <small className={styles.mesaEstado}>Venda direta</small>
               </button>
             )}
             {carregando ? <p className={styles.estado}>Carregando mesas...</p>
@@ -347,6 +354,13 @@ export default function ComandasClient() {
                 <p className={styles.estado}>{mesas.length === 0 ? 'Cadastre uma mesa para começar.' : 'Nenhuma mesa neste filtro.'}</p>
               ) : mesasVisiveis.map((mesa) => {
                 const ocupada = Boolean(mesa.comanda_aberta_id);
+                const identificacao = mesa.nome.replace(/^mesa\s+/i, '').trim() || mesa.nome;
+                const valor = mesa.total == null ? null : moeda(mesa.total);
+                const detalhes = [
+                  mesa.capacidade ? mesa.capacidade + ' lugares' : '',
+                  mesa.descricao
+                ].filter(Boolean).join(' · ');
+
                 return (
                   <button
                     type="button"
@@ -356,13 +370,27 @@ export default function ComandasClient() {
                       ? selecionarComanda(mesa.comanda_aberta_id)
                       : abrirModalComanda(mesa.id)}
                     disabled={ocupado || (!ocupada && !hasPermission('comandas.criar'))}
-                    title={ocupada ? 'Abrir comanda da mesa' : 'Abrir comanda nesta mesa'}
+                    aria-label={ocupada
+                      ? `${mesa.nome}, ocupada, CMD #${mesa.comanda_aberta_id}, ${valor || 'valor indisponível'}`
+                      : `${mesa.nome}, livre`}
+                    title={detalhes || (ocupada ? 'Abrir comanda da mesa' : 'Abrir comanda nesta mesa')}
                   >
-                    <span className={styles.mesaIcone}><Armchair size={20} aria-hidden="true" /></span>
-                    <strong>{mesa.nome}</strong>
-                    <small>{ocupada ? 'Ocupada · #' + mesa.comanda_aberta_id : 'Livre'}</small>
-                    {mesa.capacidade && <span className={styles.capacidade}><Users size={12} aria-hidden="true" /> {mesa.capacidade}</span>}
-                    {mesa.descricao && <small className={styles.descricaoMesa} title={mesa.descricao}>{mesa.descricao}</small>}
+                    <span className={styles.mesaRotulo}>MESA</span>
+                    <strong className={styles.mesaNumero}>{identificacao}</strong>
+                    {ocupada ? (
+                      <span className={styles.dadosMesaOcupada}>
+                        <span className={styles.mesaCmd}>
+                          <ClipboardList size={12} aria-hidden="true" />
+                          CMD #{mesa.comanda_aberta_id}
+                        </span>
+                        <span className={styles.mesaValor} title={valor || 'Valor indisponível'}>
+                          {valor || '—'}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className={styles.mesaEstado}>LIVRE</span>
+                    )}
+                    {detalhes && <small className={styles.mesaDetalhes} title={detalhes}>{detalhes}</small>}
                   </button>
                 );
               })}
