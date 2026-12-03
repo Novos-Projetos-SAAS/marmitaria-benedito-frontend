@@ -197,40 +197,152 @@
   align-content: start;
 }
 
-.pagina .cartaoMesa, .pagina .cartaoMesaOcupada {
+.pagina .cartaoMesa,
+.pagina .cartaoMesaOcupada {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  text-align: left;
-  min-width: 0;
-  min-height: 136px;
-  padding: 14px;
+  text-align: center;
   gap: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: 154px;
+  padding: 26px 12px 12px;
   border: 1px solid #e4e4e7;
-  border-radius: 8px;
-  background: #fafafa;
-  color: #18181b;
+  border-radius: 12px;
+  background: #fff;
+  color: #71717a;
+  box-shadow: 0 3px 10px rgba(24, 24, 27, 0.05);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
-.pagina .cartaoMesa:hover:not(:disabled) { border-color: #fdba74; background: #fff7ed; }
-.pagina .cartaoMesaOcupada { background: #fff7ed; border-color: #fdba74; }
-.mesaIcone { color: #71717a; }
-.cartaoMesaOcupada .mesaIcone { color: #c2410c; }
-.pagina .cartaoMesa strong, .pagina .cartaoMesaOcupada strong {
-  font-size: 0.875rem;
+.pagina .cartaoMesaOcupada {
+  background: #27272a;
+  border-color: #27272a;
+  color: #fafafa;
+  box-shadow: 0 6px 16px rgba(24, 24, 27, 0.15);
+}
+
+.mesaRotulo {
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: #71717a;
+}
+
+.cartaoMesaOcupada .mesaRotulo {
+  color: #d4d4d8;
+}
+
+.pagina .mesaNumero {
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #71717a;
+  max-width: 100%;
   overflow-wrap: anywhere;
 }
-.pagina .cartaoMesa small, .pagina .cartaoMesaOcupada small {
-  color: #71717a;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-.pagina .cartaoMesaOcupada small { color: #9a3412; }
-.capacidade { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; color: #71717a; }
-.descricaoMesa { max-width: 100%; overflow-wrap: anywhere; line-height: 1.3; }
 
+.pagina .cartaoMesaOcupada .mesaNumero {
+  color: #fafafa;
+}
+
+.dadosMesaOcupada {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.mesaCmd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #e4e4e7;
+}
+
+.mesaValor {
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.mesaEstado {
+  color: #71717a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.mesaDetalhes {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: #71717a;
+}
+
+.cartaoMesaOcupada .mesaDetalhes {
+  color: #d4d4d8;
+}
+
+.pagina .cartaoBalcao {
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.cartaoBalcao .mesaRotulo {
+  color: #c2410c;
+}
+
+.iconeBalcao {
+  color: #ea580c;
+}
+
+.pagina .nomeBalcao {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #9a3412;
+}
+
+.cartaoBalcao .mesaEstado {
+  color: #c2410c;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pagina .cartaoMesa:hover:not(:disabled),
+  .pagina .cartaoMesaOcupada:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #fb923c;
+    box-shadow: 0 9px 18px rgba(24, 24, 27, 0.13);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina .cartaoMesa,
+  .pagina .cartaoMesaOcupada {
+    transition: none;
+  }
+}
 
 /* Modais elevados; não afetam a divisão principal da tela. */
 .fundoModal {
