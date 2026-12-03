@@ -600,14 +600,31 @@ export default function ComandasClient() {
                     {hasPermission('comandas.lancar') && (
                       <form className={styles.formularioSecundario} onSubmit={handleProduto}>
                         <h3>Lançar produto</h3>
-                        <label>Produto do cardápio
-                          <select required value={produtoId} onChange={(e) => setProdutoId(e.target.value)}>
-                            <option value="">Selecione</option>
-                            {produtos.map((produto) => (
-                              <option key={produto.id} value={produto.id}>{produto.nome} · {moeda(produto.preco)}</option>
-                            ))}
-                          </select>
+                        <label>Buscar produto pelo nome
+                          <input type="search" autoComplete="off" value={buscaProduto}
+                            placeholder="Digite o nome do produto"
+                            onChange={(e) => { setBuscaProduto(e.target.value); setProdutoId(''); }} />
                         </label>
+                        {escolhido && (
+                          <div className={styles.produtoSelecionado}>
+                            <span><strong>{escolhido.nome}</strong> · {moeda(escolhido.preco)}</span>
+                            <button type="button" onClick={() => { setProdutoId(''); setBuscaProduto(''); }}>Trocar</button>
+                          </div>
+                        )}
+                        {textoProduto && !produtoId && (
+                          <ul className={styles.resultadosBusca} aria-label="Resultados da busca de produtos">
+                            {produtosEncontrados.length === 0 ? (
+                              <li className={styles.ajuda}>Nenhum produto encontrado.</li>
+                            ) : produtosEncontrados.map((produto) => (
+                              <li key={produto.id}>
+                                <button type="button"
+                                  onClick={() => { setProdutoId(String(produto.id)); setBuscaProduto(produto.nome); }}>
+                                  <span>{produto.nome}</span><strong>{moeda(produto.preco)}</strong>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                         <label>Quantidade
                           <input type="number" min="1" max="1000" required value={quantidade}
                             onChange={(e) => setQuantidade(e.target.value)} />
@@ -616,23 +633,29 @@ export default function ComandasClient() {
                       </form>
                     )}
                     {hasPermission('comandas.lancar_manual') && (
-                      <form className={styles.formularioSecundario} onSubmit={handleAvulso}>
-                        <h3>Lançamento avulso</h3>
+                      <form className={styles.formularioSecundario} onSubmit={handlePeso}>
+                        <h3>Lançamento por peso</h3>
                         <label>Descrição
-                          <input required maxLength={120} value={avulso.descricao}
-                            onChange={(e) => setAvulso({ ...avulso, descricao: e.target.value })} />
+                          <input required maxLength={120} value={pesagem.descricao}
+                            onChange={(e) => setPesagem({ ...pesagem, descricao: e.target.value })} />
                         </label>
                         <div className={styles.camposDuplos}>
-                          <label>Quantidade
-                            <input type="number" min="1" max="1000" required value={avulso.quantidade}
-                              onChange={(e) => setAvulso({ ...avulso, quantidade: e.target.value })} />
+                          <label>Peso (kg)
+                            <input required inputMode="decimal" placeholder="1,589"
+                              value={pesagem.peso_kg}
+                              onChange={(e) => setPesagem({ ...pesagem, peso_kg: e.target.value })} />
                           </label>
-                          <label>Valor unitário (R$)
-                            <input required inputMode="decimal" placeholder="0,00" value={avulso.preco_unitario}
-                              onChange={(e) => setAvulso({ ...avulso, preco_unitario: e.target.value })} />
-                          </label>
+                          <div className={styles.precoPorKg}>
+                            <span>Preço cadastrado/kg</span>
+                            <strong>{precoKg == null ? 'Não configurado' : moeda(precoKg)}</strong>
+                          </div>
                         </div>
-                        <button type="submit" className={styles.botaoPrimario} disabled={ocupado}>Adicionar consumo</button>
+                        {totalPeso !== null && <p className={styles.ajuda}>Total estimado: <strong>{moeda(totalPeso)}</strong></p>}
+                        {precoKg == null && <p className={styles.erroPreco}>Peça ao responsável para configurar o preço por kg.</p>}
+                        <button type="submit" className={styles.botaoPrimario}
+                          disabled={ocupado || precoKg == null || !pesagem.peso_kg.trim()}>
+                          Adicionar consumo
+                        </button>
                       </form>
                     )}
                   </div>
@@ -655,9 +678,53 @@ export default function ComandasClient() {
                 </>
               ) : (
                 <div className={styles.pagamento}>
-                  <strong>Pagamento registrado</strong>
-                  <p>{selecionada.pagamento?.metodo_nome || 'Forma de pagamento'} · {moeda(selecionada.pagamento?.valor)}</p>
-                  <small>Comanda fechada. Não é possível alterar os itens.</small>
+                  <strong>{selecionada.status === 'cancelada' ? 'Comanda cancelada' : 'Pagamento registrado'}</strong>
+                  {selecionada.pagamento && (
+                    <p>{selecionada.pagamento.metodo_nome || 'Forma de pagamento'} · {moeda(selecionada.pagamento.valor)}</p>
+                  )}
+                  {selecionada.estorno && (
+                    <p><strong>Devolução registrada:</strong> {moeda(selecionada.estorno.valor)}</p>
+                  )}
+                  {selecionada.motivo_cancelamento && <p>Motivo: {selecionada.motivo_cancelamento}</p>}
+                  <small>{selecionada.status === 'cancelada'
+                    ? 'Comanda excluída do faturamento. Devolução realizada fora do sistema.'
+                    : 'Comanda fechada. Não é possível alterar os itens.'}</small>
+                </div>
+              )}
+
+              {selecionada.status !== 'cancelada' && hasPermission('comandas.cancelar') && (
+                <div className={styles.areaCancelar}>
+                  {!mostrarCancelar ? (
+                    <button type="button" className={styles.botaoTextoPerigo}
+                      onClick={() => setMostrarCancelar(true)}>Cancelar comanda</button>
+                  ) : (
+                    <form className={styles.formulario} onSubmit={handleCancelar}>
+                      <h3>Cancelar comanda #{selecionada.id}</h3>
+                      <label>Motivo do cancelamento
+                        <textarea required minLength={5} maxLength={240} value={motivoCancelar}
+                          onChange={(e) => setMotivoCancelar(e.target.value)} />
+                      </label>
+                      {selecionada.status === 'fechada' && (
+                        <label className={styles.checkDevolucao}>
+                          <input type="checkbox" checked={devolucaoRealizada}
+                            onChange={(e) => setDevolucaoRealizada(e.target.checked)} />
+                          Confirmo que devolvi integralmente {moeda(selecionada.pagamento?.valor)} ao cliente
+                          fora do sistema (dinheiro, Pix ou cartão).
+                        </label>
+                      )}
+                      <p className={styles.ajuda}>Esta ação é irreversível, fica auditada e retira a venda do faturamento.
+                        O sistema não transfere nem estorna pagamentos automaticamente.</p>
+                      <div className={styles.acoesModal}>
+                        <button type="button" className={styles.botaoSecundario}
+                          onClick={() => setMostrarCancelar(false)}>Voltar</button>
+                        <button type="submit" className={styles.botaoPerigo}
+                          disabled={ocupado || motivoCancelar.trim().length < 5 ||
+                            (selecionada.status === 'fechada' && !devolucaoRealizada)}>
+                          Confirmar cancelamento
+                        </button>
+                      </div>
+                    </form>
+                  )}
                 </div>
               )}
             </div>
