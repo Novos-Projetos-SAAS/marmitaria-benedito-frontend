@@ -793,17 +793,60 @@ export default function ComandasClient() {
 
                   {hasPermission('comandas.fechar') && (
                     <form className={styles.fechamento} onSubmit={handleFechar}>
-                      <div>
+                      <div className={styles.cabecalhoPagamento}>
                         <h3>Receber e fechar</h3>
-                        <p className={styles.ajuda}>Total a receber: {moeda(selecionada.total)}</p>
+                        <strong>Total a receber: {moeda(selecionada.total)}</strong>
                       </div>
-                      <label>Forma de pagamento
-                        <select required value={metodoId} onChange={(e) => setMetodoId(e.target.value)}>
-                          <option value="">Selecione</option>
-                          {metodos.map((metodo) => <option key={metodo.id} value={metodo.id}>{metodo.nome}</option>)}
-                        </select>
-                      </label>
-                      <button type="submit" className={styles.botaoPrimario} disabled={ocupado || !metodoId || Number(selecionada.total) <= 0}>Confirmar pagamento</button>
+                      <div className={styles.listaFormas}>
+                        {pagamentos.map((pagamento, indice) => (
+                          <div className={styles.linhaPagamento} key={indice}>
+                            <label>Forma de pagamento {indice + 1}
+                              <select required value={pagamento.metodo_pagamento_id}
+                                onChange={(e) => atualizarParcela(indice, 'metodo_pagamento_id', e.target.value)}>
+                                <option value="">Selecione</option>
+                                {metodos.map((metodo) => (
+                                  <option key={metodo.id} value={metodo.id}
+                                    disabled={pagamentos.some((outro, i) =>
+                                      i !== indice && String(outro.metodo_pagamento_id) === String(metodo.id))}>
+                                    {metodo.nome}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <label>Valor (R$)
+                              <input required inputMode="decimal" placeholder="Ex.: 30,00"
+                                value={pagamento.valor}
+                                onChange={(e) => atualizarParcela(indice, 'valor', e.target.value)} />
+                            </label>
+                            {pagamentos.length > 1 && (
+                              <button type="button" className={styles.removerForma}
+                                onClick={() => setPagamentos((atual) => atual.filter((_, i) => i !== indice))}>
+                                Remover
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      <div className={styles.resumoPagamento}>
+                        <button type="button" className={styles.botaoSecundario}
+                          disabled={ocupado || pagamentos.length >= Math.min(metodos.length, 10)}
+                          onClick={() => setPagamentos((atual) =>
+                            [...atual, { metodo_pagamento_id: '', valor: '' }])}>
+                          <Plus size={16} aria-hidden="true" /> Outra forma de pagamento
+                        </button>
+                        <div className={styles.saldoPagamento} aria-live="polite">
+                          <span>Informado: {moeda(somaPagamentos / 100)}</span>
+                          <strong className={pagamentosValidos ? styles.saldoConferido : styles.saldoPendente}>
+                            {saldoPagamento >= 0
+                              ? 'Falta: ' + moeda(saldoPagamento / 100)
+                              : 'Excesso: ' + moeda(Math.abs(saldoPagamento) / 100)}
+                          </strong>
+                        </div>
+                      </div>
+                      <button type="submit" className={styles.botaoPrimario}
+                        disabled={ocupado || !pagamentosValidos}>
+                        Confirmar recebimento e fechar
+                      </button>
                     </form>
                   )}
                 </>
@@ -811,7 +854,21 @@ export default function ComandasClient() {
                 <div className={styles.pagamento}>
                   <strong>{selecionada.status === 'cancelada' ? 'Comanda cancelada' : 'Pagamento registrado'}</strong>
                   {selecionada.pagamento && (
-                    <p>{selecionada.pagamento.metodo_nome || 'Forma de pagamento'} · {moeda(selecionada.pagamento.valor)}</p>
+                    <div className={styles.formasRegistradas}>
+                      {(selecionada.pagamento.formas?.length
+                        ? selecionada.pagamento.formas
+                        : [{ metodo_nome: selecionada.pagamento.metodo_nome,
+                             valor: selecionada.pagamento.valor }]).map((forma, indice) => (
+                        <p key={indice}>
+                          <span>{forma.metodo_nome || 'Forma de pagamento'}</span>
+                          <strong>{moeda(forma.valor)}</strong>
+                        </p>
+                      ))}
+                      <p className={styles.totalRegistrado}>
+                        <span>Total recebido</span>
+                        <strong>{moeda(selecionada.pagamento.valor)}</strong>
+                      </p>
+                    </div>
                   )}
                   {selecionada.estorno && (
                     <p><strong>Devolução registrada:</strong> {moeda(selecionada.estorno.valor)}</p>
