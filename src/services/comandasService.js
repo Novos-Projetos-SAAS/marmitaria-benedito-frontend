@@ -79,10 +79,10 @@ export async function removerItem(id, itemId, chave = null) {
   return response.data.data;
 }
 
-export async function fecharComanda(id, metodo_pagamento_id, chave = null) {
+export async function fecharComanda(id, pagamentos, chave = null) {
   const response = await api.post(
     '/comandas/' + id + '/fechar',
-    { metodo_pagamento_id },
+    { pagamentos },
     { headers: cabecalhoIdempotencia(chave) }
   );
   return response.data.data;
