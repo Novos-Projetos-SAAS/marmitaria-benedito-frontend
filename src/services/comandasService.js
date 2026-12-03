@@ -87,3 +87,38 @@ export async function fecharComanda(id, metodo_pagamento_id, chave = null) {
   );
   return response.data.data;
 }
+
+export async function consultarPrecoKg() {
+  const response = await api.get('/comandas/configuracoes/preco-kg');
+  return response.data.data;
+}
+
+export async function configurarPrecoKg(preco_kg, chave) {
+  const response = await api.put('/comandas/configuracoes/preco-kg',
+    { preco_kg }, { headers: cabecalhoIdempotencia(chave) });
+  return response.data.data;
+}
+
+export async function lancarPeso(id, descricao, peso_kg, chave) {
+  const response = await api.post('/comandas/' + id + '/itens/peso',
+    { descricao, peso_kg }, { headers: cabecalhoIdempotencia(chave) });
+  return response.data.data;
+}
+
+export async function editarMesa(id, dados, chave) {
+  const response = await api.put('/comandas/mesas/' + id, dados,
+    { headers: cabecalhoIdempotencia(chave) });
+  return response.data.data;
+}
+
+export async function desativarMesa(id, chave) {
+  const response = await api.post('/comandas/mesas/' + id + '/desativar', {},
+    { headers: cabecalhoIdempotencia(chave) });
+  return response.data.data;
+}
+
+export async function cancelarComanda(id, dados, chave) {
+  const response = await api.post('/comandas/' + id + '/cancelar', dados,
+    { headers: cabecalhoIdempotencia(chave) });
+  return response.data.data;
+}
