@@ -509,6 +509,91 @@
 .pagamento p { margin: 8px 0; font-size: 0.875rem; }
 .pagamento small { font-size: 0.8rem; color: #166534; }
 
+/* Resumo do recebimento dentro do SweetAlert2 (fora do container .pagina). */
+.confirmacaoRecebimento {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  color: #3f3f46;
+  text-align: left;
+}
+.confirmacaoIntroducao {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: #52525b;
+}
+.confirmacaoLista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #e4e4e7;
+  border-radius: 10px;
+  background: #fafafa;
+  overflow: hidden;
+}
+.confirmacaoLista li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.confirmacaoLista li + li {
+  border-top: 1px solid #e4e4e7;
+}
+.confirmacaoLista li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.confirmacaoLista li strong {
+  flex: 0 0 auto;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #18181b;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.confirmacaoTotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #fed7aa;
+  border-radius: 10px;
+  background: #fff7ed;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #9a3412;
+}
+.confirmacaoTotal strong {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #c2410c;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.confirmacaoAviso {
+  margin: 16px 0 0;
+  color: #71717a;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
+}
+@media (max-width: 380px) {
+  .confirmacaoLista li,
+  .confirmacaoTotal {
+    padding: 10px;
+    gap: 8px;
+  }
+  .confirmacaoLista li strong {
+    font-size: 0.88rem;
+  }
+}
+
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 
 @media (max-width: 1120px) {
