@@ -123,14 +123,17 @@ export default function ComandasClient() {
   const [pesagem, setPesagem] = useState({ descricao: 'Buffet por peso', peso_kg: '' });
   const [pagamentos, setPagamentos] = useState([{ metodo_pagamento_id: '', valor: '' }]);
   const requisicaoAtual = useRef(0);
+  const mesasCarregadas = useRef(false);
   const chavesReenvio = useRef(new Map());
 
-  const atualizarListas = useCallback(async () => {
+  const atualizarListas = useCallback(async (recarregarMesas = true) => {
     const atual = ++requisicaoAtual.current;
+    const carregarMesas = recarregarMesas || !mesasCarregadas.current;
     setCarregando(true);
     try {
       const [resultadoComandas, dadosMesas] = await Promise.all([
-        listarComandas(filtro, pagina, porPagina), listarMesas()
+        listarComandas(filtro, pagina, porPagina),
+        carregarMesas ? listarMesas() : Promise.resolve(null)
       ]);
       if (atual !== requisicaoAtual.current) return;
       setComandas(resultadoComandas.comandas);
@@ -141,7 +144,10 @@ export default function ComandasClient() {
         atualPagina === resultadoComandas.paginacao.page
           ? atualPagina : resultadoComandas.paginacao.page
       ));
-      setMesas(dadosMesas || []);
+      if (dadosMesas !== null) {
+        setMesas(dadosMesas || []);
+        mesasCarregadas.current = true;
+      }
       setErroLista('');
     } catch (error) {
       if (atual === requisicaoAtual.current) setErroLista(mensagemErro(error));
@@ -151,7 +157,7 @@ export default function ComandasClient() {
   }, [filtro, pagina, porPagina]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { atualizarListas(); }, 0);
+    const timer = window.setTimeout(() => { atualizarListas(false); }, 0);
     return () => {
       window.clearTimeout(timer);
       requisicaoAtual.current += 1;
@@ -458,7 +464,7 @@ export default function ComandasClient() {
               <Settings2 size={16} aria-hidden="true" /> Preço do kg
             </button>
           )}
-          <button type="button" className={styles.botaoSecundario} onClick={atualizarListas} disabled={ocupado || carregando}>
+          <button type="button" className={styles.botaoSecundario} onClick={() => atualizarListas()} disabled={ocupado || carregando}>
             <RefreshCw size={16} aria-hidden="true" /> Atualizar
           </button>
         </div>
