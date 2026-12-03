@@ -480,7 +480,7 @@ export default function ComandasClient() {
                     )}
                     {detalhes && <small className={styles.mesaDetalhes} title={detalhes}>{detalhes}</small>}
                     </button>
-                    {hasPermission('mesas.editar') && (
+                    {(hasPermission('mesas.editar') || hasPermission('mesas.desativar')) && (
                       <button type="button" className={styles.editarMesa}
                         onClick={() => abrirEditarMesa(mesa)} disabled={ocupado}
                         aria-label={'Editar ' + mesa.nome} title={'Editar ' + mesa.nome}>
@@ -557,14 +557,17 @@ export default function ComandasClient() {
           <form className={styles.formulario} onSubmit={handleEditarMesa}>
             <label>Identificação da mesa
               <input required maxLength={60} value={novaMesa.nome}
+                disabled={!hasPermission('mesas.editar')}
                 onChange={(e) => setNovaMesa({ ...novaMesa, nome: e.target.value })} />
             </label>
             <label>Capacidade (opcional)
               <input type="number" min="1" max="100" value={novaMesa.capacidade}
+                disabled={!hasPermission('mesas.editar')}
                 onChange={(e) => setNovaMesa({ ...novaMesa, capacidade: e.target.value })} />
             </label>
             <label>Descrição (opcional)
               <input maxLength={160} value={novaMesa.descricao}
+                disabled={!hasPermission('mesas.editar')}
                 onChange={(e) => setNovaMesa({ ...novaMesa, descricao: e.target.value })} />
             </label>
             <div className={styles.acoesModal}>
@@ -575,7 +578,9 @@ export default function ComandasClient() {
                 </button>
               )}
               <button type="button" className={styles.botaoSecundario} onClick={() => setModal(null)}>Voltar</button>
-              <button type="submit" className={styles.botaoPrimario} disabled={ocupado}>Salvar alterações</button>
+              {hasPermission('mesas.editar') && (
+                <button type="submit" className={styles.botaoPrimario} disabled={ocupado}>Salvar alterações</button>
+              )}
             </div>
             {mesaEditada.comanda_aberta_id && <small className={styles.ajuda}>Uma mesa ocupada não pode ser desativada.</small>}
           </form>
@@ -734,7 +739,9 @@ export default function ComandasClient() {
                   )}
                   {selecionada.motivo_cancelamento && <p>Motivo: {selecionada.motivo_cancelamento}</p>}
                   <small>{selecionada.status === 'cancelada'
-                    ? 'Comanda excluída do faturamento. Devolução realizada fora do sistema.'
+                    ? (selecionada.estorno
+                      ? 'Comanda excluída do faturamento. Devolução registrada fora do sistema.'
+                      : 'Comanda cancelada sem pagamento registrado.')
                     : 'Comanda fechada. Não é possível alterar os itens.'}</small>
                 </div>
               )}
