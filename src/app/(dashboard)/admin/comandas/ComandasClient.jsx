@@ -552,6 +552,53 @@ export default function ComandasClient() {
         </ComandasModal>
       )}
 
+      {modal === 'editar-mesa' && mesaEditada && (
+        <ComandasModal titulo={'Editar ' + mesaEditada.nome} onClose={() => setModal(null)} ocupado={ocupado}>
+          <form className={styles.formulario} onSubmit={handleEditarMesa}>
+            <label>Identificação da mesa
+              <input required maxLength={60} value={novaMesa.nome}
+                onChange={(e) => setNovaMesa({ ...novaMesa, nome: e.target.value })} />
+            </label>
+            <label>Capacidade (opcional)
+              <input type="number" min="1" max="100" value={novaMesa.capacidade}
+                onChange={(e) => setNovaMesa({ ...novaMesa, capacidade: e.target.value })} />
+            </label>
+            <label>Descrição (opcional)
+              <input maxLength={160} value={novaMesa.descricao}
+                onChange={(e) => setNovaMesa({ ...novaMesa, descricao: e.target.value })} />
+            </label>
+            <div className={styles.acoesModal}>
+              {hasPermission('mesas.desativar') && (
+                <button type="button" className={styles.botaoPerigo}
+                  onClick={handleDesativarMesa} disabled={ocupado || Boolean(mesaEditada.comanda_aberta_id)}>
+                  Desativar mesa
+                </button>
+              )}
+              <button type="button" className={styles.botaoSecundario} onClick={() => setModal(null)}>Voltar</button>
+              <button type="submit" className={styles.botaoPrimario} disabled={ocupado}>Salvar alterações</button>
+            </div>
+            {mesaEditada.comanda_aberta_id && <small className={styles.ajuda}>Uma mesa ocupada não pode ser desativada.</small>}
+          </form>
+        </ComandasModal>
+      )}
+
+      {modal === 'preco-kg' && (
+        <ComandasModal titulo="Configurar preço por kg" onClose={() => setModal(null)} ocupado={ocupado}>
+          <form className={styles.formulario} onSubmit={handleConfigurarPreco}>
+            <p className={styles.ajuda}>Este valor será usado automaticamente nos próximos lançamentos por peso.
+              Os itens já registrados mantêm seu preço original.</p>
+            <label>Preço por quilograma (R$)
+              <input required inputMode="decimal" placeholder="79,90" value={precoKgEdicao}
+                onChange={(e) => setPrecoKgEdicao(e.target.value)} />
+            </label>
+            <div className={styles.acoesModal}>
+              <button type="button" className={styles.botaoSecundario} onClick={() => setModal(null)}>Voltar</button>
+              <button type="submit" className={styles.botaoPrimario} disabled={ocupado || !precoKgEdicao.trim()}>Salvar preço</button>
+            </div>
+          </form>
+        </ComandasModal>
+      )}
+
       {modal === 'detalhe' && (
         <ComandasModal titulo={selecionada ? 'Comanda #' + selecionada.id : 'Comanda'}
           onClose={() => setModal(null)} ocupado={ocupado} amplo
