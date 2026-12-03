@@ -1,15 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Armchair, ChevronDown, ClipboardList, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
+import { Armchair, ChevronDown, ClipboardList, Pencil, Plus, RefreshCw, ShoppingBag, Settings2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuthContext } from '@/context/AuthContext.js';
 import { buscarProdutosCardapio } from '@/services/produtosService.js';
 import { buscarMetodosDePagamento } from '@/services/metodosPagamentoService.js';
 import {
   listarComandas, detalharComanda, abrirComanda,
-  listarMesas, criarMesa, gerarChaveIdempotencia, lancarProduto, lancarAvulso,
-  removerItem, fecharComanda
+  listarMesas, criarMesa, editarMesa, desativarMesa, gerarChaveIdempotencia,
+  lancarProduto, lancarPeso, consultarPrecoKg, configurarPrecoKg,
+  cancelarComanda, removerItem, fecharComanda
 } from '@/services/comandasService.js';
 import ComandasModal from './ComandasModal.jsx';
 import styles from './ComandasClient.module.css';
@@ -29,6 +30,13 @@ export default function ComandasClient() {
   const { hasPermission } = useAuthContext();
   const [filtro, setFiltro] = useState('aberta');
   const [filtroMesas, setFiltroMesas] = useState('todas');
+  const [buscaProduto, setBuscaProduto] = useState('');
+  const [precoKg, setPrecoKg] = useState(null);
+  const [precoKgEdicao, setPrecoKgEdicao] = useState('');
+  const [mesaEditada, setMesaEditada] = useState(null);
+  const [mostrarCancelar, setMostrarCancelar] = useState(false);
+  const [motivoCancelar, setMotivoCancelar] = useState('');
+  const [devolucaoRealizada, setDevolucaoRealizada] = useState(false);
   const [comandas, setComandas] = useState([]);
   const [mesas, setMesas] = useState([]);
   const [selecionada, setSelecionada] = useState(null);
@@ -39,11 +47,11 @@ export default function ComandasClient() {
   const [ocupado, setOcupado] = useState(false);
   const [carregandoDetalhe, setCarregandoDetalhe] = useState(false);
   const [erroLista, setErroLista] = useState('');
-  const [nova, setNova] = useState({ nome_cliente: '', referencia: '', mesa_id: '' });
+  const [nova, setNova] = useState({ nome_cliente: '', referencia: '', mesa_id: '', numero_papel: '' });
   const [novaMesa, setNovaMesa] = useState({ nome: '', capacidade: '', descricao: '' });
   const [produtoId, setProdutoId] = useState('');
   const [quantidade, setQuantidade] = useState('1');
-  const [avulso, setAvulso] = useState({ descricao: '', quantidade: '1', preco_unitario: '' });
+  const [pesagem, setPesagem] = useState({ descricao: 'Buffet por peso', peso_kg: '' });
   const [metodoId, setMetodoId] = useState('');
   const requisicaoAtual = useRef(0);
   const chavesReenvio = useRef(new Map());
@@ -76,12 +84,13 @@ export default function ComandasClient() {
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([buscarProdutosCardapio(), buscarMetodosDePagamento()])
-      .then(([categorias, opcoes]) => {
+    Promise.all([buscarProdutosCardapio(), buscarMetodosDePagamento(), consultarPrecoKg()])
+      .then(([categorias, opcoes, configuracao]) => {
         if (!ativo) return;
         setProdutos((Array.isArray(categorias) ? categorias : [])
           .flatMap((categoria) => categoria.produtos || []));
         setMetodos(Array.isArray(opcoes) ? opcoes : []);
+        setPrecoKg(configuracao?.preco_kg ?? null);
       })
       .catch((error) => { if (ativo) toast.error(mensagemErro(error)); });
     return () => { ativo = false; };
@@ -110,7 +119,7 @@ export default function ComandasClient() {
   const abrirModalComanda = (mesaId = '') => {
     if (!hasPermission('comandas.criar')) return;
     chavesReenvio.current.delete('abrir');
-    setNova({ nome_cliente: '', referencia: '', mesa_id: mesaId === null ? '' : String(mesaId) });
+    setNova({ nome_cliente: '', referencia: '', mesa_id: mesaId === null ? '' : String(mesaId), numero_papel: '' });
     setModal('abrir');
   };
 
@@ -122,6 +131,9 @@ export default function ComandasClient() {
   };
 
   const selecionarComanda = async (id) => {
+    setMostrarCancelar(false);
+    setMotivoCancelar('');
+    setDevolucaoRealizada(false);
     setSelecionada(null);
     setCarregandoDetalhe(true);
     setModal('detalhe');
@@ -150,6 +162,18 @@ export default function ComandasClient() {
     }
   };
 
+  const textoProduto = buscaProduto.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const produtosEncontrados = textoProduto && !produtoId
+    ? produtos.filter((p) => (p.nome || '').normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(textoProduto)).slice(0, 8)
+    : [];
+  const escolhido = produtos.find((p) => String(p.id) === String(produtoId));
+  const gramasDigitadas = /^\d{1,3}([,.]\d{1,3})?$/.test(pesagem.peso_kg)
+    ? Math.round(Number(pesagem.peso_kg.replace(',', '.')) * 1000) : 0;
+  const totalPeso = precoKg && gramasDigitadas
+    ? Math.round(gramasDigitadas * Math.round(Number(precoKg) * 100) / 1000) / 100
+    : null;
+
   const mesasVisiveis = mesas.filter((mesa) =>
     filtroMesas === 'todas' ||
     (filtroMesas === 'livres' && !mesa.comanda_aberta_id) ||
@@ -162,7 +186,8 @@ export default function ComandasClient() {
       const dados = {
         nome_cliente: nova.nome_cliente,
         referencia: nova.referencia,
-        mesa_id: nova.mesa_id ? Number(nova.mesa_id) : null
+        mesa_id: nova.mesa_id ? Number(nova.mesa_id) : null,
+        numero_papel: nova.numero_papel
       };
       const criada = await requisitar('abrir', dados, (chave) => abrirComanda(dados, chave));
       await selecionarComanda(criada.id);
@@ -192,24 +217,76 @@ export default function ComandasClient() {
         lancarProduto(id, dados.produto_id, dados.quantidade, chave));
       setSelecionada(await detalharComanda(selecionada.id));
       setQuantidade('1');
+      setBuscaProduto('');
+      setProdutoId('');
     }, 'Produto lançado.');
   };
 
-  const handleAvulso = (event) => {
+  const handlePeso = (event) => {
     event.preventDefault();
     if (!selecionada) return;
     executar(async () => {
       const id = selecionada.id;
-      const dados = {
-        descricao: avulso.descricao,
-        quantidade: Number(avulso.quantidade),
-        preco_unitario: avulso.preco_unitario.replace(',', '.')
-      };
-      await requisitar('avulso:' + id, dados, (chave) =>
-        lancarAvulso(id, dados.descricao, dados.quantidade, dados.preco_unitario, chave));
-      setSelecionada(await detalharComanda(selecionada.id));
-      setAvulso({ descricao: '', quantidade: '1', preco_unitario: '' });
-    }, 'Lançamento registrado.');
+      const dados = { descricao: pesagem.descricao, peso_kg: pesagem.peso_kg };
+      await requisitar('peso:' + id, dados, (chave) =>
+        lancarPeso(id, dados.descricao, dados.peso_kg, chave));
+      setSelecionada(await detalharComanda(id));
+      setPesagem({ descricao: 'Buffet por peso', peso_kg: '' });
+    }, 'Consumo por peso lançado.');
+  };
+
+  const abrirEditarMesa = (mesa) => {
+    setMesaEditada(mesa);
+    setNovaMesa({ nome: mesa.nome, descricao: mesa.descricao || '',
+      capacidade: mesa.capacidade == null ? '' : String(mesa.capacidade) });
+    setModal('editar-mesa');
+  };
+
+  const handleEditarMesa = (event) => {
+    event.preventDefault();
+    if (!mesaEditada) return;
+    executar(async () => {
+      const id = mesaEditada.id;
+      const dados = { nome: novaMesa.nome, descricao: novaMesa.descricao,
+        capacidade: novaMesa.capacidade === '' ? null : Number(novaMesa.capacidade) };
+      await requisitar('editar-mesa:' + id, dados, (chave) => editarMesa(id, dados, chave));
+      setMesaEditada(null);
+      setModal(null);
+    }, 'Mesa atualizada.');
+  };
+
+  const handleDesativarMesa = () => {
+    if (!mesaEditada || !window.confirm('Desativar esta mesa? Ela não aparecerá mais no atendimento.')) return;
+    executar(async () => {
+      await requisitar('desativar-mesa:' + mesaEditada.id, {}, (chave) =>
+        desativarMesa(mesaEditada.id, chave));
+      setMesaEditada(null);
+      setModal(null);
+    }, 'Mesa desativada.');
+  };
+
+  const handleConfigurarPreco = (event) => {
+    event.preventDefault();
+    executar(async () => {
+      const preco_kg = precoKgEdicao.trim();
+      const resposta = await requisitar('configurar-preco', { preco_kg }, (chave) =>
+        configurarPrecoKg(preco_kg, chave));
+      setPrecoKg(resposta.preco_kg);
+      setModal(null);
+    }, 'Preço por kg atualizado.');
+  };
+
+  const handleCancelar = (event) => {
+    event.preventDefault();
+    if (!selecionada || !window.confirm('Confirmar o cancelamento da comanda? Essa ação não pode ser desfeita.')) return;
+    executar(async () => {
+      const id = selecionada.id;
+      const dados = { motivo: motivoCancelar,
+        devolucao_realizada: selecionada.status === 'fechada' ? devolucaoRealizada : false };
+      await requisitar('cancelar:' + id, dados, (chave) => cancelarComanda(id, dados, chave));
+      setSelecionada(await detalharComanda(id));
+      setMostrarCancelar(false);
+    }, 'Comanda cancelada e registrada no relatório de canceladas.');
   };
 
   const handleRemover = (item) => {
