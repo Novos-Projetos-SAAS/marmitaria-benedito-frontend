@@ -319,9 +319,18 @@ export default function ComandasClient() {
           <h1>Gestão de comandas</h1>
           <p>Atendimento de balcão e ocupação das mesas.</p>
         </div>
-        <button type="button" className={styles.botaoSecundario} onClick={atualizarListas} disabled={ocupado || carregando}>
-          <RefreshCw size={16} aria-hidden="true" /> Atualizar
-        </button>
+        <div className={styles.acoesCabecalho}>
+          {hasPermission('comandas.configurar_preco_kg') && (
+            <button type="button" className={styles.botaoSecundario}
+              onClick={() => { setPrecoKgEdicao(precoKg == null ? '' : String(precoKg)); setModal('preco-kg'); }}
+              disabled={ocupado}>
+              <Settings2 size={16} aria-hidden="true" /> Preço do kg
+            </button>
+          )}
+          <button type="button" className={styles.botaoSecundario} onClick={atualizarListas} disabled={ocupado || carregando}>
+            <RefreshCw size={16} aria-hidden="true" /> Atualizar
+          </button>
+        </div>
       </header>
 
       {erroLista && <div className={styles.erro} role="alert">{erroLista}</div>}
@@ -339,6 +348,7 @@ export default function ComandasClient() {
                 <select aria-label="Filtrar comandas" value={filtro} onChange={(e) => setFiltro(e.target.value)}>
                   <option value="aberta">Abertas</option>
                   <option value="fechada">Fechadas</option>
+                  <option value="cancelada">Canceladas</option>
                   <option value="">Todas</option>
                 </select>
                 <ChevronDown size={16} className={styles.iconeFiltro} aria-hidden="true" />
@@ -368,12 +378,13 @@ export default function ComandasClient() {
                             {comanda.mesa_nome || 'Balcão'}
                             {comanda.referencia && comanda.referencia !== (comanda.mesa_nome || 'Balcão') ? ' · ' + comanda.referencia : ''}
                             {comanda.nome_cliente ? ' · ' + comanda.nome_cliente : ''}
+                            {comanda.numero_papel ? ' · Papel ' + comanda.numero_papel : ''}
                           </small>
                         </span>
                         <span className={styles.itemDireita}>
                           <strong>{moeda(comanda.total)}</strong>
-                          <small className={comanda.status === 'aberta' ? styles.statusAberta : styles.statusFechada}>
-                            {comanda.status === 'aberta' ? 'Aberta' : 'Fechada'}
+                          <small className={comanda.status === 'aberta' ? styles.statusAberta : comanda.status === 'cancelada' ? styles.statusCancelada : styles.statusFechada}>
+                            {comanda.status === 'aberta' ? 'Aberta' : comanda.status === 'cancelada' ? 'Cancelada' : 'Fechada'}
                           </small>
                         </span>
                       </button>
@@ -439,9 +450,9 @@ export default function ComandasClient() {
                 ].filter(Boolean).join(' · ');
 
                 return (
-                  <button
+                  <div key={mesa.id} className={styles.mesaItem}>
+                    <button
                     type="button"
-                    key={mesa.id}
                     className={ocupada ? styles.cartaoMesaOcupada : styles.cartaoMesa}
                     onClick={() => ocupada
                       ? selecionarComanda(mesa.comanda_aberta_id)
@@ -468,7 +479,15 @@ export default function ComandasClient() {
                       <span className={styles.mesaEstado}>LIVRE</span>
                     )}
                     {detalhes && <small className={styles.mesaDetalhes} title={detalhes}>{detalhes}</small>}
-                  </button>
+                    </button>
+                    {hasPermission('mesas.editar') && (
+                      <button type="button" className={styles.editarMesa}
+                        onClick={() => abrirEditarMesa(mesa)} disabled={ocupado}
+                        aria-label={'Editar ' + mesa.nome} title={'Editar ' + mesa.nome}>
+                        <Pencil size={14} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
                 );
               })}
           </div>
@@ -492,6 +511,11 @@ export default function ComandasClient() {
             <label>Nome do cliente (opcional)
               <input value={nova.nome_cliente} maxLength={100} placeholder="Nome para identificar a comanda"
                 onChange={(e) => setNova({ ...nova, nome_cliente: e.target.value })} />
+            </label>
+            <label>Número da comanda de papel (opcional)
+              <input value={nova.numero_papel} maxLength={30} placeholder="Ex.: 105"
+                onChange={(e) => setNova({ ...nova, numero_papel: e.target.value })} />
+              <small className={styles.ajuda}>Para identificar o papel usado no salão. Não substitui o número interno.</small>
             </label>
             <label>Referência (opcional)
               <input value={nova.referencia} maxLength={80} placeholder="Ex.: pedido para viagem"
@@ -539,6 +563,7 @@ export default function ComandasClient() {
                   <span className={styles.ajuda}>
                     {selecionada.mesa_nome || 'Balcão'}
                     {selecionada.referencia && selecionada.referencia !== (selecionada.mesa_nome || 'Balcão') ? ' · ' + selecionada.referencia : ''}
+                    {selecionada.numero_papel ? ' · Papel ' + selecionada.numero_papel : ''}
                     {' · ' + selecionada.status}
                   </span>
                   {selecionada.nome_cliente && <p>{selecionada.nome_cliente}</p>}
@@ -552,8 +577,10 @@ export default function ComandasClient() {
                   {selecionada.itens.map((item) => (
                     <li key={item.id}>
                       <span className={styles.itemTexto}>
-                        <strong>{item.quantidade}× {item.descricao}</strong>
-                        <small>{moeda(item.preco_unitario)} por unidade</small>
+                        <strong>{item.peso_kg ? item.descricao : item.quantidade + '× ' + item.descricao}</strong>
+                        <small>{item.peso_kg
+                          ? Number(item.peso_kg).toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + ' kg × ' + moeda(item.preco_kg) + '/kg'
+                          : moeda(item.preco_unitario) + ' por unidade'}</small>
                       </span>
                       <span className={styles.itemDireita}>
                         <strong>{moeda(item.subtotal)}</strong>
