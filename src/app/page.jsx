@@ -276,7 +276,8 @@ export default function Home() {
               src="/home-combo-lanche.avif"
               alt="Combo ilustrativo com hambúrguer, batatas fritas e refrigerante em lata"
               fill
-              sizes="(max-width: 680px) 90vw, (max-width: 1100px) 42vw, 460px"
+              sizes="(max-width: 420px) 220px, 260px"
+              unoptimized
               className={styles.fotoCombo}
             />
           </div>
