@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowRight, Check, ChevronRight, ClipboardList, Clock3, MapPin, MessageCircle,
-  Pizza, Sandwich, Send, ShoppingBag, ShoppingCart, Store, Truck, UtensilsCrossed
+  ArrowRight, ChevronRight, ClipboardList, Clock3, MapPin,
+  Pizza, Sandwich, Send, ShoppingBag, Store, Truck, UtensilsCrossed
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
