@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight, ChefHat, ClipboardList, Clock3, MapPin, MessageCircle,
-  Send, ShoppingBag, ShoppingCart, Store, Truck
+  Pizza, Sandwich, Send, ShoppingBag, ShoppingCart, Store, Truck
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -15,12 +15,8 @@ import { usePedido } from '@/context/PedidoContext.js';
 
 import styles from './page.module.css';
 
-const imagensMarmitas = [
-  '/alimentos/FRANGO GRELHADO PREMIUM.webp',
-  '/alimentos/STROGONOFF DE FRANGO.webp',
-  '/alimentos/BIFE ACEBOLADO.webp',
-  '/alimentos/ESCONDIDINHO DE MANDIOCA COM CARNE MOIDA.webp'
-];
+// Foto enviada pelo estabelecimento, usada apenas como imagem ilustrativa.
+const fotoMarmita = '/marmita-home.avif';
 
 const moeda = (valor) => {
   const numero = Number(valor);
@@ -127,11 +123,11 @@ export default function Home() {
             <div className={styles.heroTexto}>
               <span className={styles.selo}>Comida caseira com sabor de verdade</span>
               <h1 id="tituloHome">
-                Marmitas deliciosas <em>para o seu dia.</em>
+                Marmitas caseiras <em>deliciosas.</em>
               </h1>
               <p>
-                Comida de verdade para o seu almoço. Escolha sua marmita e peça
-                para entrega ou retirada.
+                Uma refeição bem servida, com aquele sabor de comida de casa.
+                Escolha sua marmita e faça seu pedido.
               </p>
 
               <div className={styles.acoesHero}>
@@ -141,30 +137,43 @@ export default function Home() {
                   Peça agora
                   <ArrowRight size={20} aria-hidden="true" />
                 </button>
-                <a className={styles.botaoSecundario} href="#marmitas">
-                  Ver marmitas <ArrowRight size={18} aria-hidden="true" />
-                </a>
+                {whatsapp.length >= 10 ? (
+                  <button type="button" className={styles.botaoSecundario} onClick={abrirWhatsApp}>
+                    <MessageCircle size={19} aria-hidden="true" />
+                    Falar no WhatsApp
+                  </button>
+                ) : (
+                  <a className={styles.botaoSecundario} href="#marmitas">
+                    Ver marmitas <ArrowRight size={18} aria-hidden="true" />
+                  </a>
+                )}
               </div>
 
-              <span className={`${styles.status} ${verificandoLoja
+              <div className={`${styles.status} ${verificandoLoja
                 ? styles.statusIndefinido
                 : statusLoja === true ? styles.statusAberta : styles.statusFechada}`}
-                role="status">
+                role="status" aria-live="polite">
                 <span className={styles.pontoStatus} aria-hidden="true" />
-                {verificandoLoja
-                  ? 'Verificando disponibilidade...'
-                  : statusLoja === true ? 'Loja aberta para pedidos'
-                    : statusLoja === false ? 'Loja fechada no momento'
-                      : 'Disponibilidade indisponível'}
-              </span>
+                <strong>{verificandoLoja
+                  ? 'Verificando loja'
+                  : statusLoja === true ? 'Loja aberta'
+                    : statusLoja === false ? 'Loja fechada'
+                      : 'Status indisponível'}</strong>
+                <span className={styles.statusDescricao}>
+                  {verificandoLoja ? 'Consultando disponibilidade'
+                    : statusLoja === true ? 'Você já pode fazer seu pedido'
+                      : statusLoja === false ? 'Pedidos temporariamente indisponíveis'
+                        : 'Consulte novamente em instantes'}
+                </span>
+              </div>
             </div>
 
             <div className={styles.heroVisual}>
               <div className={styles.fotoPrincipal}>
                 <Image
-                  src="/alimentos/FRANGO GRELHADO PREMIUM.webp"
-                  alt="Frango grelhado, sugestão ilustrativa do cardápio"
-                  fill priority sizes="(max-width: 780px) 84vw, 480px"
+                  src={fotoMarmita}
+                  alt="Marmita ilustrativa com arroz, feijão, carne grelhada, batatas fritas e salada"
+                  fill priority sizes="(max-width: 780px) 86vw, 520px"
                   className={styles.imagemComida}
                 />
               </div>
@@ -192,12 +201,12 @@ export default function Home() {
             </div>
           ) : destaques.length > 0 ? (
             <div className={styles.gradeMarmitas}>
-              {destaques.map((item, indice) => (
+              {destaques.map((item) => (
                 <button type="button" key={item.id} className={styles.cartaoMarmita}
                   onClick={abrirCardapio} disabled={verificandoLoja}
                   aria-label={`${item.nome}. ${item.etiqueta}. ${moeda(item.preco) || 'Preço sob consulta'}. Ver no cardápio`}>
                   <span className={styles.fotoCartao}>
-                    <Image src={imagensMarmitas[indice % imagensMarmitas.length]}
+                    <Image src={fotoMarmita}
                       alt="" fill sizes="(max-width: 480px) 45vw, (max-width: 900px) 30vw, 230px"
                       className={styles.imagemComida} />
                   </span>
@@ -242,9 +251,9 @@ export default function Home() {
               </button>
             )}
           </div>
-          <div className={styles.imagemBanner}>
-            <Image src="/home-lanches-pizzas.svg" alt="Ilustração de hambúrguer e pizza"
-              fill sizes="(max-width: 780px) 90vw, 520px" />
+          <div className={styles.imagemBanner} aria-hidden="true">
+            <span><Sandwich size={104} strokeWidth={1.15} /></span>
+            <span><Pizza size={108} strokeWidth={1.15} /></span>
           </div>
         </section>
 
@@ -252,7 +261,7 @@ export default function Home() {
           <div><Truck size={29} aria-hidden="true" /><strong>Delivery</strong><span>Receba em casa</span></div>
           <div><ShoppingBag size={29} aria-hidden="true" /><strong>Retirada</strong><span>Peça e retire</span></div>
           <div><Store size={29} aria-hidden="true" /><strong>Balcão</strong><span>Atendimento no local</span></div>
-          <div><Clock3 size={29} aria-hidden="true" /><strong>Feito na hora</strong><span>Sabor e praticidade</span></div>
+          <div><Clock3 size={29} aria-hidden="true" /><strong>Praticidade</strong><span>Um pedido sem complicações</span></div>
         </section>
 
         <footer className={styles.rodape}>
