@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight, ChevronRight, ClipboardList, Clock3, MapPin,
-  Pizza, Sandwich, Send, ShoppingBag, Store, Truck, UtensilsCrossed
+  Send, ShoppingBag, Store, Truck, UtensilsCrossed
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -271,9 +271,14 @@ export default function Home() {
               </button>
             )}
           </div>
-          <div className={styles.imagemBanner} aria-hidden="true">
-            <span className={styles.espacoFotoLanche}><Sandwich size={94} strokeWidth={1.2} /></span>
-            <span className={styles.espacoFotoPizza}><Pizza size={92} strokeWidth={1.2} /></span>
+          <div className={styles.imagemBanner}>
+            <Image
+              src="/home-combo-lanche.avif"
+              alt="Combo ilustrativo com hambúrguer, batatas fritas e refrigerante em lata"
+              fill
+              sizes="(max-width: 680px) 90vw, (max-width: 1100px) 42vw, 460px"
+              className={styles.fotoCombo}
+            />
           </div>
         </section>
 
