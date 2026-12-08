@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowRight, ChefHat, ClipboardList, Clock3, MapPin, MessageCircle,
-  Pizza, Sandwich, Send, ShoppingBag, ShoppingCart, Store, Truck
+  ArrowRight, Check, ChevronRight, ClipboardList, Clock3, MapPin, MessageCircle,
+  Pizza, Sandwich, Send, ShoppingBag, ShoppingCart, Store, Truck, UtensilsCrossed
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -17,6 +17,8 @@ import styles from './page.module.css';
 
 // Foto enviada pelo estabelecimento, usada apenas como imagem ilustrativa.
 const fotoMarmita = '/marmita-home.avif';
+// Substitua por fotos próprias quando disponíveis, uma por posição do destaque.
+const fotosDestaques = [null, null, null];
 
 const moeda = (valor) => {
   if (valor == null || valor === '') return null;
@@ -43,15 +45,17 @@ export default function Home() {
       id: 'tamanho-' + item.id,
       nome: 'Marmita ' + item.nome,
       preco: item.preco_base,
-      etiqueta: 'Monte do seu jeito'
+      etiqueta: 'Monte do seu jeito',
+      descricao: 'Escolha os ingredientes e monte a sua refeição.'
     })),
     ...especiais.map((item) => ({
       id: 'especial-' + item.id,
       nome: item.nome,
       preco: item.preco,
-      etiqueta: 'Especial da casa'
+      etiqueta: 'Especial da casa',
+      descricao: 'Uma opção especial disponível no cardápio.'
     }))
-  ].slice(0, 4);
+  ].slice(0, 3);
 
   const abrirCardapio = async () => {
     if (verificandoLoja) return;
@@ -101,87 +105,87 @@ export default function Home() {
   return (
     <main className={styles.pagina}>
       <div className={styles.conteudo}>
-        <section className={styles.hero} aria-labelledby="tituloHome">
-          <div className={styles.circuloHero} aria-hidden="true" />
+
+        <section id="inicio" className={styles.hero} aria-labelledby="tituloHome">
           <header className={styles.cabecalho}>
-            <div className={styles.marca}>
+            <a className={styles.marca} href="#inicio" aria-label="Início da loja">
               <span className={styles.logo}>
-                <Image src="/logo.png" alt="" width={50} height={50} priority />
+                <Image src="/logo.png" alt="" width={46} height={46} priority />
               </span>
               <span className={styles.nomeMarca}>
                 {loadingDados ? 'Marmitaria' : nomeLoja}
               </span>
-            </div>
-            <nav className={styles.navegacao} aria-label="Navegação da loja">
+            </a>
+            <nav className={styles.navegacao} aria-label="Navegação principal">
+              <a className={styles.linkAtivo} href="#inicio" aria-current="page">Início</a>
               <a href="#marmitas">Marmitas</a>
-              <button type="button" onClick={() => router.push('/acompanhar')}>
-                Acompanhar pedido
-              </button>
+              <a href="#lanches">Lanches e pizzas</a>
+              <a href="#contato">Contato</a>
             </nav>
+            <button type="button" className={styles.pedidoCabecalho}
+              onClick={abrirCardapio} disabled={verificandoLoja}>
+              Fazer pedido <ArrowRight size={17} aria-hidden="true" />
+            </button>
           </header>
 
           <div className={styles.heroGrid}>
             <div className={styles.heroTexto}>
-              <span className={styles.selo}>Comida caseira com sabor de verdade</span>
+              <span className={styles.selo}>
+                <span className={styles.seloPonto} aria-hidden="true" />
+                MARMITAS FEITAS PARA VOCÊ
+              </span>
               <h1 id="tituloHome">
-                Marmitas caseiras <em>deliciosas.</em>
+                SABOR DE
+                <span>CASA.</span>
               </h1>
               <p>
-                Uma refeição bem servida, com aquele sabor de comida de casa.
-                Escolha sua marmita e faça seu pedido.
+                Refeições caseiras, do jeito que você gosta.
+                Escolha sua marmita e peça com praticidade.
               </p>
 
               <div className={styles.acoesHero}>
                 <button type="button" className={styles.botaoPedido}
                   onClick={abrirCardapio} disabled={verificandoLoja}>
-                  <ShoppingCart size={22} aria-hidden="true" />
-                  Peça agora
-                  <ArrowRight size={20} aria-hidden="true" />
+                  Explorar cardápio <ArrowRight size={18} aria-hidden="true" />
                 </button>
-                {whatsapp.length >= 10 ? (
-                  <button type="button" className={styles.botaoSecundario} onClick={abrirWhatsApp}>
-                    <MessageCircle size={19} aria-hidden="true" />
-                    Falar no WhatsApp
-                  </button>
-                ) : (
-                  <a className={styles.botaoSecundario} href="#marmitas">
-                    Ver marmitas <ArrowRight size={18} aria-hidden="true" />
-                  </a>
-                )}
+                <a className={styles.botaoSecundario} href="#marmitas">
+                  Ver destaques
+                </a>
               </div>
 
-              <div className={`${styles.status} ${verificandoLoja
-                ? styles.statusIndefinido
-                : statusLoja === true ? styles.statusAberta : styles.statusFechada}`}
-                role="status" aria-live="polite">
+              <div className={styles.miniVantagens} aria-label="Informações da loja">
+                <span><UtensilsCrossed size={21} aria-hidden="true" /> Monte sua marmita</span>
+                <span><Truck size={22} aria-hidden="true" /> Entrega ou retirada</span>
+              </div>
+
+              <div className={[styles.status,
+                verificandoLoja ? styles.statusIndefinido :
+                  statusLoja === true ? styles.statusAberta : styles.statusFechada
+              ].join(' ')} role="status" aria-live="polite">
                 <span className={styles.pontoStatus} aria-hidden="true" />
-                <strong>{verificandoLoja
-                  ? 'Verificando loja'
-                  : statusLoja === true ? 'Loja aberta'
-                    : statusLoja === false ? 'Loja fechada'
-                      : 'Status indisponível'}</strong>
-                <span className={styles.statusDescricao}>
-                  {verificandoLoja ? 'Consultando disponibilidade'
-                    : statusLoja === true ? 'Você já pode fazer seu pedido'
-                      : statusLoja === false ? 'Pedidos temporariamente indisponíveis'
-                        : 'Consulte novamente em instantes'}
-                </span>
+                <div>
+                  <strong>{verificandoLoja ? 'Consultando loja' :
+                    statusLoja === true ? 'Loja aberta' :
+                      statusLoja === false ? 'Loja fechada' : 'Status indisponível'}</strong>
+                  <span className={styles.statusDescricao}>
+                    {verificandoLoja ? 'Verificando disponibilidade' :
+                      statusLoja === true ? 'Recebendo pedidos agora' :
+                        statusLoja === false ? 'Pedidos indisponíveis no momento' :
+                          'Não foi possível consultar o funcionamento'}
+                  </span>
+                </div>
               </div>
             </div>
 
             <div className={styles.heroVisual}>
+              <div className={styles.molduraHero} aria-hidden="true" />
               <div className={styles.fotoPrincipal}>
-                <Image
-                  src={fotoMarmita}
-                  alt="Marmita ilustrativa com arroz, feijão, carne grelhada, batatas fritas e salada"
-                  fill priority sizes="(max-width: 780px) 86vw, 520px"
-                  className={styles.imagemComida}
-                />
+                <Image src={fotoMarmita}
+                  alt="Marmita ilustrativa com arroz, feijão, carne grelhada, batata frita e salada"
+                  fill priority sizes="(max-width: 760px) 90vw, 570px"
+                  className={styles.imagemComida} />
               </div>
-              <div className={styles.seloHero}>
-                <ChefHat size={21} aria-hidden="true" />
-                <span>Feito com carinho</span>
-              </div>
+              <span className={styles.decoracaoHero} aria-hidden="true">★</span>
             </div>
           </div>
         </section>
@@ -189,83 +193,98 @@ export default function Home() {
         <section id="marmitas" className={styles.secaoMarmitas} aria-labelledby="tituloMarmitas">
           <div className={styles.tituloSecao}>
             <span className={styles.traco} aria-hidden="true" />
-            <h2 id="tituloMarmitas">Nossas Marmitas</h2>
+            <h2 id="tituloMarmitas">MARMITAS EM DESTAQUE</h2>
             <span className={styles.traco} aria-hidden="true" />
           </div>
-          <p className={styles.subtitulo}>Escolha uma opção do cardápio e monte seu pedido.</p>
+          <p className={styles.subtitulo}>
+            Opções do cardápio para você escolher o seu próximo almoço.
+          </p>
 
           {carregandoCardapio ? (
-            <div className={styles.gradeMarmitas} aria-label="Carregando opções do cardápio" role="status">
-              {[0, 1, 2, 3].map((item) => (
+            <div className={styles.gradeMarmitas} aria-label="Carregando destaques" role="status">
+              {[0, 1, 2].map((item) => (
                 <div key={item} className={styles.esqueletoCard} aria-hidden="true" />
               ))}
             </div>
           ) : destaques.length > 0 ? (
             <div className={styles.gradeMarmitas}>
-              {destaques.map((item) => (
-                <button type="button" key={item.id} className={styles.cartaoMarmita}
+              {destaques.map((item, indice) => (
+                <button key={item.id} type="button"
+                  className={[styles.cartaoMarmita, indice === 2 ? styles.cartaoCoral : ''].filter(Boolean).join(' ')}
                   onClick={abrirCardapio} disabled={verificandoLoja}
-                  aria-label={`${item.nome}. ${item.etiqueta}. ${moeda(item.preco) || 'Preço sob consulta'}. Ver no cardápio`}>
+                  aria-label={[item.nome, item.etiqueta, moeda(item.preco) || 'Preço sob consulta', 'Abrir cardápio'].join('. ')}>
                   <span className={styles.fotoCartao}>
-                    <Image src={fotoMarmita}
-                      alt="" fill sizes="(max-width: 480px) 45vw, (max-width: 900px) 30vw, 230px"
+                    <Image src={fotosDestaques[indice] || fotoMarmita}
+                      alt="" fill sizes="(max-width: 640px) 240px, (max-width: 960px) 30vw, 230px"
                       className={styles.imagemComida} />
                   </span>
                   <span className={styles.infoCartao}>
-                    <span className={styles.tipoCartao}>{item.etiqueta}</span>
-                    <strong>{item.nome}</strong>
-                    <span className={styles.precoCartao}>
-                      {item.etiqueta === 'Monte do seu jeito' ? 'A partir de ' : ''}
-                      {moeda(item.preco) || 'Consulte o preço'}
+                    <span className={styles.cabecalhoCartao}>
+                      <span className={styles.tipoCartao}>{item.etiqueta}</span>
+                      <span className={styles.precoCartao}>
+                        {item.etiqueta === 'Monte do seu jeito' && moeda(item.preco) ? 'A partir de ' : ''}
+                        {moeda(item.preco) || 'Preço sob consulta'}
+                      </span>
                     </span>
-                    <span className={styles.linkCartao}>Ver opção <ArrowRight size={16} aria-hidden="true" /></span>
+                    <strong className={styles.nomeProduto}>{item.nome}</strong>
+                    <span className={styles.descricaoProduto}>{item.descricao}</span>
+                    <span className={styles.linkCartao}>
+                      Ver no cardápio <span className={styles.iconeCard} aria-hidden="true">
+                        <ShoppingBag size={17} />
+                      </span>
+                    </span>
                   </span>
                 </button>
               ))}
             </div>
           ) : (
-            <p className={styles.cardapioVazio} role="status">
-              {erroCardapio
-                ? 'Não foi possível atualizar as opções agora. Consulte o cardápio completo.'
-                : 'Estamos preparando as opções do cardápio. Volte em breve.'}
-            </p>
+            <div className={styles.cardapioVazio} role="status">
+              <p>{erroCardapio
+                ? 'Não foi possível carregar as marmitas agora.'
+                : 'Nenhuma opção disponível no momento.'}</p>
+              <button type="button" onClick={abrirCardapio} disabled={verificandoLoja}>
+                Consultar cardápio <ArrowRight size={17} aria-hidden="true" />
+              </button>
+            </div>
           )}
           {destaques.length > 0 && (
-            <p className={styles.fotoIlustrativa}>Fotos ilustrativas. Opções e preços conforme o cardápio cadastrado.</p>
+            <p className={styles.fotoIlustrativa}>
+              Imagens ilustrativas. Nomes e preços conforme o cardápio cadastrado.
+            </p>
           )}
           <button type="button" className={styles.verCardapio}
             onClick={abrirCardapio} disabled={verificandoLoja}>
-            Ver cardápio completo <ArrowRight size={18} aria-hidden="true" />
+            Ver cardápio completo <ChevronRight size={19} aria-hidden="true" />
           </button>
         </section>
 
-        <section className={styles.bannerLanches} aria-labelledby="tituloLanches">
+        <section id="lanches" className={styles.bannerLanches} aria-labelledby="tituloLanches">
           <div className={styles.bannerTexto}>
-            <span className={styles.seloBanner}>Tem mais sabor por aqui</span>
-            <h2 id="tituloLanches">Também temos <strong>lanches e pizzas!</strong></h2>
-            <p>Conheça nossas opções para matar a fome em qualquer hora.</p>
+            <span className={styles.seloBanner}>E TEM MAIS POR AQUI</span>
+            <h2 id="tituloLanches">
+              LANCHES <span>&amp; PIZZAS</span>
+            </h2>
+            <p>Além das marmitas, confira nossas opções de lanches e pizzas.</p>
             {whatsapp.length >= 10 && (
               <button type="button" className={styles.botaoLanches} onClick={abrirWhatsApp}>
-                <MessageCircle size={19} aria-hidden="true" />
-                Consulte pelo WhatsApp
-                <ArrowRight size={18} aria-hidden="true" />
+                Consultar opções <ArrowRight size={17} aria-hidden="true" />
               </button>
             )}
           </div>
           <div className={styles.imagemBanner} aria-hidden="true">
-            <span><Sandwich size={104} strokeWidth={1.15} /></span>
-            <span><Pizza size={108} strokeWidth={1.15} /></span>
+            <span className={styles.espacoFotoLanche}><Sandwich size={94} strokeWidth={1.2} /></span>
+            <span className={styles.espacoFotoPizza}><Pizza size={92} strokeWidth={1.2} /></span>
           </div>
         </section>
 
         <section className={styles.vantagens} aria-label="Formas de atendimento">
-          <div><Truck size={29} aria-hidden="true" /><strong>Delivery</strong><span>Receba em casa</span></div>
-          <div><ShoppingBag size={29} aria-hidden="true" /><strong>Retirada</strong><span>Peça e retire</span></div>
-          <div><Store size={29} aria-hidden="true" /><strong>Balcão</strong><span>Atendimento no local</span></div>
-          <div><Clock3 size={29} aria-hidden="true" /><strong>Praticidade</strong><span>Um pedido sem complicações</span></div>
+          <div><Truck size={27} aria-hidden="true" /><span><strong>ENTREGA</strong><small>Receba seu pedido</small></span></div>
+          <div><ShoppingBag size={27} aria-hidden="true" /><span><strong>RETIRADA</strong><small>Peça e retire</small></span></div>
+          <div><Store size={27} aria-hidden="true" /><span><strong>BALCÃO</strong><small>Atendimento no local</small></span></div>
+          <div><Clock3 size={27} aria-hidden="true" /><span><strong>PRATICIDADE</strong><small>Peça sem complicação</small></span></div>
         </section>
 
-        <footer className={styles.rodape}>
+        <footer id="contato" className={styles.rodape}>
           <div className={styles.infoRodape}>
             <strong>{nomeLoja}</strong>
             {endereco && (
