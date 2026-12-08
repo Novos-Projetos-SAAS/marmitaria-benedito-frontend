@@ -19,8 +19,9 @@ import styles from './page.module.css';
 const fotoMarmita = '/marmita-home.avif';
 
 const moeda = (valor) => {
+  if (valor == null || valor === '') return null;
   const numero = Number(valor);
-  return Number.isFinite(numero)
+  return Number.isFinite(numero) && numero >= 0
     ? numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
     : null;
 };
