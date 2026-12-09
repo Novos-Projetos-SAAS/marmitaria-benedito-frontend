@@ -15,11 +15,7 @@ import { usePedido } from '@/context/PedidoContext.js';
 
 import styles from './page.module.css';
 
-// Foto enviada pelo estabelecimento, usada apenas como imagem ilustrativa.
-const fotoMarmita = '/marmita-home.avif';
 const fotoPrato = '/home-prato-completo.avif';
-// Substitua por fotos próprias quando disponíveis, uma por posição do destaque.
-const fotosDestaques = [null, null, null];
 
 const moeda = (valor) => {
   if (valor == null || valor === '') return null;
@@ -198,13 +194,8 @@ export default function Home() {
           ) : destaques.length > 0 ? (
             <>
               <div className={styles.gradeMarmitas}>
-                {destaques.map((item, indice) => (
+                {destaques.map((item) => (
                   <article key={item.id} className={styles.cartaoMarmita}>
-                    <div className={styles.fotoCartao}>
-                      <Image src={fotosDestaques[indice] || fotoMarmita}
-                        alt="" fill sizes="(max-width: 640px) 160px, 220px"
-                        className={styles.imagemComida} />
-                    </div>
                     <div className={styles.infoCartao}>
                       <span className={styles.tipoCartao}>{item.etiqueta}</span>
                       <h3 className={styles.nomeProduto}>{item.nome}</h3>
@@ -225,7 +216,6 @@ export default function Home() {
                   </article>
                 ))}
               </div>
-              <p className={styles.fotoIlustrativa}>Fotos ilustrativas. Nomes e preços conforme o cadastro.</p>
               {erroCardapio && <p className={styles.avisoCardapio} role="status">Parte do cardápio não pôde ser carregada. Consulte novamente no cardápio completo.</p>}
             </>
           ) : (
