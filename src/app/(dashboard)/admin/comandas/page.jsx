@@ -4,7 +4,7 @@ import ComandasClient from './ComandasClient.jsx';
 import pageStyles from '../pedidos/page.module.css';
 
 export const metadata = {
-  title: 'Benedito | Comandas',
+  title: 'Comandas',
   description: 'Abertura, consumo e fechamento de comandas'
 };
 

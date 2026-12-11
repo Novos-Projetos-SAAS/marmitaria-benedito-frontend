@@ -4,8 +4,8 @@ import PedidosClient from "./PedidosClient.jsx";
 import styles from "./page.module.css"; 
 
 export const metadata = {
-    title: "Marmitaria | Usuários", // Ajuste para o nome do seu sistema
-    description: "Módulo de usuários da Marmitaria",
+    title: "Pedidos",
+    description: "Módulo de pedidos",
 };
 
 export default function PedidosPage() {

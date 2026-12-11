@@ -6,7 +6,7 @@ import AccessDenied from "@/components/ui/accessDenied/index.jsx";
 import styles from "./page.module.css";
 
 export const metadata = {
-    title: "Marmitaria | Marmitas Especiais",
+    title: "Marmitas Especiais",
     description: "Gerenciamento de marmitas especiais"
 };
 

@@ -6,8 +6,8 @@ import AccessDenied from "@/components/ui/accessDenied/index.jsx";
 import styles from "./page.module.css";
 
 export const metadata = {
-    title: "Marmitaria | Tamanhos de marmitas",
-    description: "Módulo de tamanhos de marmitas Marmitaria"
+    title: "Tamanhos de marmitas",
+    description: "Módulo de tamanhos de marmitas"
 };
 
 export default function TamanhosPage() {

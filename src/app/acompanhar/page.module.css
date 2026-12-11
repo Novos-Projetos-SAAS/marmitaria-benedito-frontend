@@ -41,7 +41,7 @@
     border: 1px solid #e7e3e1;
     border-radius: 50%;
     background: #ffffff;
-    color: #a54b3c;
+    color: var(--marca-ocre);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -51,8 +51,8 @@
 }
 
 .btnVoltar:hover {
-    background: #fff8f6;
-    border-color: #d7b5ae;
+    background: var(--marca-creme);
+    border-color: var(--marca-borda);
 }
 
 .btnVoltar:active {
@@ -102,7 +102,7 @@
 }
 
 .inputBusca:focus {
-    box-shadow: 0 0 0 2px rgba(165, 75, 60, 0.14);
+    box-shadow: 0 0 0 2px rgba(120, 86, 0, 0.14);
 }
 
 .btnBuscar {
@@ -111,7 +111,7 @@
     padding: 0;
     border: none;
     border-radius: 10px;
-    background: #a54b3c;
+    background: var(--marca-ocre);
     color: #ffffff;
     cursor: pointer;
     display: flex;
@@ -122,7 +122,7 @@
 }
 
 .btnBuscar:hover:not(:disabled) {
-    background: #914235;
+    background: var(--marca-preto);
 }
 
 .btnBuscar:active:not(:disabled) {
@@ -237,7 +237,7 @@
 
 .badgePendente {
     background: #fff3ed;
-    color: #a54b3c;
+    color: var(--marca-ocre);
 }
 
 .badgePreparo {
@@ -321,14 +321,14 @@
 }
 
 .etapaAtiva {
-    color: #a54b3c;
+    color: var(--marca-ocre);
 }
 
 .etapaAtiva .iconeWrap {
-    border-color: #a54b3c;
-    background: #a54b3c;
+    border-color: var(--marca-ocre);
+    background: var(--marca-ocre);
     color: #ffffff;
-    box-shadow: 0 3px 8px rgba(165, 75, 60, 0.18);
+    box-shadow: 0 3px 8px rgba(120, 86, 0, 0.18);
 }
 
 .linha {
@@ -341,7 +341,7 @@
 }
 
 .linhaAtiva {
-    background: #a54b3c;
+    background: var(--marca-ocre);
 }
 
 /* CANCELADO */
@@ -433,10 +433,10 @@
     max-width: 100%;
     margin-top: 6px;
     padding: 8px 10px;
-    border-left: 3px solid #a54b3c;
+    border-left: 3px solid var(--marca-ocre);
     border-radius: 0 8px 8px 0;
-    background: #fff8f6;
-    color: #a54b3c !important;
+    background: var(--marca-creme);
+    color: var(--marca-ocre) !important;
     font-size: 0.78rem !important;
     font-style: normal;
     line-height: 1.45 !important;
@@ -466,7 +466,7 @@
 }
 
 .cardFooter span {
-    color: #a54b3c;
+    color: var(--marca-ocre);
     font-size: 1.05rem;
     font-weight: 750;
 }

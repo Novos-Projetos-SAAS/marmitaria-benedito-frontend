@@ -70,13 +70,13 @@
 }
 
 .btnHome {
-    background: #e11d48; /* Cor principal da marmitaria */
+    background: var(--marca-ocre); /* Cor principal da marmitaria */
     color: white;
     border: none;
 }
 
 .btnHome:hover {
-    background: #be123c;
+    background: var(--marca-preto);
     transform: translateY(-2px);
 }
 

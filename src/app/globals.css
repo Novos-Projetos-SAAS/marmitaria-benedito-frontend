@@ -187,3 +187,11 @@ body {
         page-break-after: auto;
     }
 }
+:root {
+  --marca-preto: #050510;
+  --marca-ouro: #ffce21;
+  --marca-ouro-hover: #f0b900;
+  --marca-ocre: #785600;
+  --marca-creme: #fff6d6;
+  --marca-borda: #e3ca78;
+}

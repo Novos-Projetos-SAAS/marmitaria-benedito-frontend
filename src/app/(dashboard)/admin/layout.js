@@ -2,13 +2,14 @@
 
 import AdminLayoutClient from "@/components/layouts/adminLayoutClient/page.jsx";
 import { AuthProvider } from "@/context/AuthContext.js";
+import { NOME_LOJA } from "@/config/marca.js";
 
 export const metadata = {
-    title: "Marmitaria | Painel Administrativo", // 👈 Atualizado para o nosso contexto
-    description: "Sistema de gestão de pedidos e cardápio da marmitaria.",
-    icons: {
-        icon: "/favicon.ico", 
+    title: {
+        default: "Painel Administrativo",
+        template: "%s | " + NOME_LOJA,
     },
+    description: "Sistema de gestão de pedidos e cardápio da marmitaria.",
 };
 
 export default function AdminLayout({ children }) {

@@ -25,7 +25,7 @@
 }
 
 .btnVoltar {
-    background-color: #ea580c;
+    background-color: var(--marca-ocre);
     /* Laranja da sua marca */
     color: #ffffff;
     border: none;
@@ -41,7 +41,7 @@
 }
 
 .btnVoltar:hover {
-    background-color: #c2410c;
+    background-color: var(--marca-preto);
     /* Laranja um pouco mais escuro no hover */
     transform: translateY(-2px);
     /* Efeito do botão "levantar" */
@@ -61,7 +61,7 @@
 .btnLink {
     background: none;
     border: none;
-    color: #EA580C;
+    color: var(--marca-ocre);
     font-weight: 700;
     text-transform: uppercase;
     font-size: 0.8rem;
@@ -114,7 +114,7 @@
 
 .itemQuantidade {
     font-weight: 800;
-    color: #EA580C;
+    color: var(--marca-ocre);
 }
 
 .itemInfo h3 {
@@ -215,7 +215,7 @@
 
 .inputField:focus {
     outline: none;
-    border-color: #EA580C;
+    border-color: var(--marca-ocre);
 }
 
 
@@ -251,11 +251,11 @@
 
 .inputGroup input:focus {
     outline: none;
-    border-color: #EA580C;
+    border-color: var(--marca-ocre);
 }
 
 .btnFinalizar {
-    background-color: #EA580C;
+    background-color: var(--marca-ocre);
     color: #FFFFFF;
     border: none;
     border-radius: 6px;
@@ -362,13 +362,13 @@
         7px 10px;
 
     border:
-        1px solid #FFEDD5;
+        1px solid var(--marca-creme);
 
     border-radius: 6px;
 
-    background: #FFF7ED;
+    background: var(--marca-creme);
 
-    color: #EA580C;
+    color: var(--marca-ocre);
 
     font-size: 0.78rem;
 
@@ -437,7 +437,7 @@
 }
 
 .btnLink {
-    color: #a54b3c;
+    color: var(--marca-ocre);
     text-transform: none;
 }
 
@@ -472,7 +472,7 @@
 }
 
 .itemQuantidade {
-    color: #a54b3c;
+    color: var(--marca-ocre);
 }
 
 .itemInfo h3 {
@@ -485,7 +485,7 @@
 }
 
 .btnAdicionarComplemento {
-    color: #a54b3c;
+    color: var(--marca-ocre);
 }
 
 .totalBox {
@@ -494,7 +494,7 @@
 }
 
 .totalBox strong {
-    color: #a54b3c;
+    color: var(--marca-ocre);
     font-size: 1.2rem;
 }
 
@@ -521,8 +521,8 @@
 .inputGroup select:focus,
 .inputGroup textarea:focus {
     outline: none;
-    border-color: #a54b3c;
-    box-shadow: 0 0 0 3px rgba(165, 75, 60, 0.08);
+    border-color: var(--marca-ocre);
+    box-shadow: 0 0 0 3px rgba(120, 86, 0, 0.08);
 }
 
 .enderecoBox {
@@ -535,7 +535,7 @@
 .btnFinalizar {
     min-height: 52px;
     border-radius: 12px;
-    background: #a54b3c;
+    background: var(--marca-ocre);
     color: #ffffff;
     font-weight: 600;
     box-shadow: none;
@@ -564,7 +564,7 @@
    ============================================================ */
 .observacaoMarmita {
     margin-top: 4px;
-    color: #a54b3c;
+    color: var(--marca-ocre);
     font-size: 0.82rem;
     font-style: italic;
 }
@@ -604,7 +604,7 @@
 
 .alertaIndisponibilidade svg {
     margin-top: 2px;
-    color: #a54b3c;
+    color: var(--marca-ocre);
 }
 
 .alertaIndisponibilidade div {
@@ -630,7 +630,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: #a54b3c;
+    color: var(--marca-ocre);
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
@@ -683,7 +683,7 @@
     justify-content: center;
     border-radius: 12px;
     background: #f6eeec;
-    color: #a54b3c;
+    color: var(--marca-ocre);
 }
 
 .modalIndisponibilidadeHeader h2 {
@@ -751,7 +751,7 @@
 }
 
 .alimentoIndisponivelItem span {
-    color: #a54b3c;
+    color: var(--marca-ocre);
     font-size: 0.86rem;
     font-weight: 600;
 }
@@ -796,8 +796,8 @@
     align-items: center;
     justify-content: center;
     gap: 7px;
-    border: 1px solid #a54b3c;
-    background: #a54b3c;
+    border: 1px solid var(--marca-ocre);
+    background: var(--marca-ocre);
     color: #ffffff;
 }
 
@@ -826,7 +826,7 @@
     padding: 3px 7px;
     border-radius: 999px;
     background: #f6eeec;
-    color: #a54b3c;
+    color: var(--marca-ocre);
     font-size: 0.68rem;
     font-weight: 700;
     line-height: 1;

@@ -4,8 +4,8 @@ import CategoriasClient from "./CategoriasAlimentosClient";
 import styles from "./page.module.css";
 
 export const metadata = {
-    title: "Marmitaria | Categorias de alimentos", // Ajuste para o nome do seu sistema
-    description: "Módulo de categorias de alimentos Marmitaria",
+    title: "Categorias de alimentos",
+    description: "Módulo de categorias de alimentos",
 };
 
 export default function CategoriasPage() {

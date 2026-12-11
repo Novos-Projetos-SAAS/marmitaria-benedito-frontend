@@ -237,7 +237,7 @@ const CAMPOS_DINHEIRO = [
     "desconto",
     "acrescimo",
     "troco",
-    // Campos monetários dos relatórios consolidados do Benedito.
+    // Campos monetários dos relatórios consolidados da Castro Pires.
     "valor_vendas",
     "valor_recebido",
     "valor_comanda",

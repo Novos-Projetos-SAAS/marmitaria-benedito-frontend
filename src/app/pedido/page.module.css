@@ -15,7 +15,7 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  color: #EA580C;
+  color: var(--marca-ocre);
   /* Destaque na cor de carregamento */
   font-weight: 600;
   background-color: #FAFAFA;
@@ -29,7 +29,7 @@
 .btnVoltar {
   background: none;
   border: none;
-  color: #EA580C;
+  color: var(--marca-ocre);
   /* Laranja sofisticado para guiar a navegação */
   font-weight: 700;
   font-size: 0.85rem;
@@ -84,8 +84,8 @@
 /* Feedback tátil agora usa o tom de destaque na borda e no fundo */
 .cardTamanho:active {
   transform: scale(0.99);
-  border-color: #EA580C;
-  background-color: #FFF7ED;
+  border-color: var(--marca-ocre);
+  background-color: var(--marca-creme);
   /* Fundo levemente alaranjado */
 }
 
@@ -98,14 +98,14 @@
 
 /* O Preço agora é uma "tag" visual, impossível do cliente não notar */
 .preco {
-  color: #EA580C;
+  color: var(--marca-ocre);
   font-weight: 600;
   font-size: 0.9rem;
-  background-color: #FFF7ED;
+  background-color: var(--marca-creme);
   padding: 4px 8px;
   border-radius: 4px;
   display: inline-block;
-  border: 1px solid #FFEDD5;
+  border: 1px solid var(--marca-creme);
 }
 
 .iconeSeta {
@@ -117,7 +117,7 @@
 /* A seta acende com a cor da marca quando clicada */
 .cardTamanho:active .iconeSeta {
   transform: translateX(4px);
-  color: #EA580C;
+  color: var(--marca-ocre);
 }
 
 /* BARRA FLUTUANTE DO CARRINHO */
@@ -140,7 +140,7 @@
 .btnCarrinho {
   width: 100%;
   max-width: 600px;
-  background-color: #EA580C;
+  background-color: var(--marca-ocre);
   color: #FFFFFF;
   border: none;
   border-radius: 6px;
@@ -166,7 +166,7 @@
 
 .qtdBadge {
   background-color: #FFFFFF;
-  color: #EA580C;
+  color: var(--marca-ocre);
   width: 28px;
   height: 28px;
   border-radius: 4px;
@@ -217,7 +217,7 @@
 }
 
 .btnVoltar {
-  color: #a54b3c;
+  color: var(--marca-ocre);
   margin-bottom: 16px;
   text-transform: none;
   font-size: 0.9rem;
@@ -246,8 +246,8 @@
 }
 
 .cardTamanho:active {
-  border-color: #a54b3c;
-  background: #fff8f6;
+  border-color: var(--marca-ocre);
+  background: var(--marca-creme);
 }
 
 .infoTamanho h2 {
@@ -268,7 +268,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #a54b3c;
+  background: var(--marca-ocre);
   color: #ffffff;
   display: flex;
   justify-content: center;
@@ -277,12 +277,12 @@
 
 .btnCarrinho {
   max-width: 428px;
-  background: #a54b3c;
+  background: var(--marca-ocre);
   border-radius: 13px;
 }
 
 .qtdBadge {
-  color: #a54b3c;
+  color: var(--marca-ocre);
   border-radius: 50%;
 }
 
@@ -334,8 +334,8 @@
   justify-content: space-between;
   gap: 14px;
   padding: 18px;
-  background: #fff8f6;
-  border: 1px solid #e8c9c3;
+  background: var(--marca-creme);
+  border: 1px solid var(--marca-borda);
   border-radius: 14px;
 }
 
@@ -379,7 +379,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #a54b3c;
+  color: var(--marca-ocre);
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -391,7 +391,7 @@
 
 .precoEspecial {
   display: inline-block;
-  color: #a54b3c;
+  color: var(--marca-ocre);
   font-size: 1rem;
   font-weight: 750;
 }
@@ -404,7 +404,7 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #a54b3c;
+  background: var(--marca-ocre);
   color: #ffffff;
   font-size: 1.65rem;
   font-weight: 400;

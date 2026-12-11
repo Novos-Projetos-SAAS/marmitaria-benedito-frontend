@@ -4,8 +4,8 @@ import CardapioClient from "./CardapioClient.jsx";
 import styles from "./page.module.css";
 
 export const metadata = {
-    title: "Marmitaria | Cardápio", // Ajuste para o nome do seu sistema
-    description: "Módulo de cardápio da Marmitaria",
+    title: "Cardápio",
+    description: "Módulo de cardápio",
 };
 
 export default function CardapioPage() {

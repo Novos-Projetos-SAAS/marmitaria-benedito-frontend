@@ -5,6 +5,7 @@ import { Toaster } from "react-hot-toast";
 
 import { PedidoProvider } from "../context/PedidoContext.js";
 
+import { LOGO, NOME_LOJA, TITULO_LOJA } from '@/config/marca.js';
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,15 +25,18 @@ export const metadata = {
     metadataBase: new URL(SITE_URL),
 
     title: {
-        default: 'Marmitaria | Marmitas Caseiras e Delivery',
-        template: '%s | Marmitaria'
+        default: TITULO_LOJA,
+        template: '%s | ' + NOME_LOJA
     },
 
     description: 'Monte sua marmita do seu jeito com comida caseira, ingredientes frescos e muito sabor. Faça seu pedido online para entrega ou retirada.',
 
-    applicationName: 'Marmitaria',
+    applicationName: NOME_LOJA,
+    icons: { icon: '/icon.svg', apple: LOGO },
 
     keywords: [
+        NOME_LOJA,
+        'lanchonete',
         'marmitaria',
         'marmita',
         'marmitas',
@@ -50,12 +54,12 @@ export const metadata = {
 
     authors: [
         {
-            name: 'Marmitaria'
+            name: NOME_LOJA
         }
     ],
 
-    creator: 'Marmitaria',
-    publisher: 'Marmitaria',
+    creator: NOME_LOJA,
+    publisher: NOME_LOJA,
     category: 'food',
 
     alternates: {
@@ -78,25 +82,25 @@ export const metadata = {
         type: 'website',
         locale: 'pt_BR',
         url: '/',
-        siteName: 'Marmitaria',
-        title: 'Marmitaria | Marmitas Caseiras e Delivery',
+        siteName: NOME_LOJA,
+        title: TITULO_LOJA,
         description: 'Monte sua marmita do seu jeito com comida caseira, ingredientes frescos e muito sabor. Peça online para entrega ou retirada.',
         images: [
             {
-                url: '/logo.png',
-                width: 1200,
-                height: 630,
-                alt: 'Marmitaria - Marmitas Caseiras e Delivery',
-                type: 'image/jpeg'
+                url: LOGO,
+                width: 1254,
+                height: 1254,
+                alt: TITULO_LOJA,
+                type: 'image/png'
             }
         ]
     },
 
     twitter: {
-        card: 'summary_large_image',
-        title: 'Marmitaria | Marmitas Caseiras e Delivery',
+        card: 'summary',
+        title: TITULO_LOJA,
         description: 'Monte sua marmita do seu jeito e faça seu pedido online para entrega ou retirada.',
-        images: ['/logo.png']
+        images: [LOGO]
     },
 
     formatDetection: {
@@ -137,14 +141,14 @@ export default function RootLayout({ children }) {
                             // Estilo específico para mensagens de Erro (Limites de categoria)
                             error: {
                                 iconTheme: {
-                                    primary: '#EA580C', // Nosso Laranja Queimado (Accent)
+                                    primary: '#B91C1C',
                                     secondary: '#FFFFFF',
                                 },
                                 style: {
                                     // Dá um leve tom de alerta no fundo quando for erro
-                                    backgroundColor: '#FFF7ED',
-                                    borderColor: '#FFEDD5',
-                                    color: '#EA580C',
+                                    backgroundColor: '#FEF2F2',
+                                    borderColor: '#FECACA',
+                                    color: '#991B1B',
                                 }
                             },
                         }}

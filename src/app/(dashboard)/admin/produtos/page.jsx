@@ -10,8 +10,8 @@ import ProdutosClient from "./ProdutosClient";
 import styles from "../alimentos/page.module.css";
 
 export const metadata = {
-    title: "Marmitaria | Produtos",
-    description: "Gerenciamento de produtos da Marmitaria"
+    title: "Produtos",
+    description: "Gerenciamento de produtos"
 };
 
 export default function ProdutosPage() {

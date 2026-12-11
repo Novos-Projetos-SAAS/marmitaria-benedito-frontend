@@ -1,4 +1,4 @@
-name: Testes Benedito Frontend
+name: Testes Castro Pires Frontend
 on:
   pull_request:
     branches: [main, feat/comandas-mvp, feat/cartoes-mesas-visual]
@@ -16,6 +16,6 @@ jobs:
       - run: npm ci
       # O lint global apresenta erros anteriores ao módulo (registrados no PR).
       - run: npx eslint 'src/app/(dashboard)/admin/comandas' src/services/comandasService.js src/components/sidebar/page.jsx src/components/modals/filtrosRelatorio/filtrosRelatorioModal.jsx src/utils/exportRelatorios.js
-      - run: node --test tests/pagamentosRestante.test.mjs
+      - run: node --test tests/*.test.mjs
       - run: npx eslint src/app/page.jsx src/hooks/useVitrineHome.js
       - run: npm run build

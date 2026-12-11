@@ -7,8 +7,8 @@ import styles from "./page.module.css";
 
 
 export const metadata = {
-    title: "Marmitaria | Relatórios", // Ajuste para o nome do seu sistema
-    description: "Módulo de relatórios da Marmitaria",
+    title: "Relatórios",
+    description: "Módulo de relatórios",
 };
 
 export default function RelatoriosPage() {

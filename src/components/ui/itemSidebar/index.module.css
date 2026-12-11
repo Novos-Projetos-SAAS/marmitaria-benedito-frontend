@@ -20,10 +20,10 @@
 }
 
 .active {
-  background-color: #fff7ed; /* Laranja bem clarinho */
-  color: #ea580c; /* Laranja da marca */
+  background-color: var(--marca-ouro);
+  color: var(--marca-preto);
 }
 
 .active:hover {
-  background-color: #ffedd5;
+  background-color: var(--marca-ouro-hover);
 }

@@ -12,6 +12,7 @@ import { useLoja } from '@/hooks/useLoja.js';
 import { useDadosEmpresaPublicos } from '@/hooks/useDadosEmpresaPublicos.js';
 import { useVitrineHome } from '@/hooks/useVitrineHome.js';
 import { usePedido } from '@/context/PedidoContext.js';
+import { LOGO, NOME_LOJA, contatoPublico } from '@/config/marca.js';
 
 import styles from './page.module.css';
 
@@ -28,14 +29,11 @@ const moeda = (valor) => {
 export default function Home() {
   const router = useRouter();
   const { statusLoja, loading: verificandoLoja } = useLoja();
-  const { dados, loadingDados } = useDadosEmpresaPublicos();
+  const { dados } = useDadosEmpresaPublicos();
   const { tamanhos, especiais, carregando: carregandoCardapio, erro: erroCardapio } = useVitrineHome();
   const { carrinho, totalGeral, quantidadeTotalItens, validarLojaParaAcao } = usePedido();
 
-  const nomeLoja = dados?.nome_fantasia || 'Marmitaria';
-  const whatsapp = String(dados?.whatsapp || '').replace(/\D/g, '');
-  const endereco = dados?.endereco ||
-    [dados?.logradouro, dados?.numero].filter(Boolean).join(', ');
+  const { whatsapp, endereco } = contatoPublico(dados);
 
   const destaques = [
     ...tamanhos.map((item) => ({
@@ -77,8 +75,8 @@ export default function Home() {
 
   const compartilhar = async () => {
     const dadosCompartilhamento = {
-      title: nomeLoja,
-      text: 'Confira o cardápio da ' + nomeLoja + '!',
+      title: NOME_LOJA,
+      text: 'Confira o cardápio da ' + NOME_LOJA + '!',
       url: window.location.href
     };
 
@@ -114,15 +112,15 @@ export default function Home() {
       <a className={styles.pular} href="#conteudo-home">Ir para o conteúdo</a>
       <div className={styles.conteudo}>
         <header className={styles.cabecalho}>
-          <a className={styles.marca} href="#inicio" aria-label="Início da loja">
+          <a className={styles.marca} href="#inicio" aria-label={NOME_LOJA + ' — Início'}>
             <span className={styles.logo}>
-              <Image src="/logo.png" alt="" width={48} height={48} />
+              <Image src={LOGO} alt="" width={64} height={64} />
             </span>
-            <span className={styles.nomeMarca}>{loadingDados ? 'Marmitaria' : nomeLoja}</span>
+            <span className={styles.nomeMarca}>{NOME_LOJA}</span>
           </a>
           <nav className={styles.navegacao} aria-label="Navegação principal">
             <a href="#marmitas">Marmitas</a>
-            <a href="#lanches">Lanches e pizzas</a>
+            <a href="#lanches">Lanches</a>
             <a href="#contato">Contato</a>
           </nav>
           <button type="button" className={styles.acompanharTopo}
@@ -134,7 +132,7 @@ export default function Home() {
         <section id="inicio" className={styles.hero} aria-labelledby="tituloHome">
           <div className={styles.heroGrid} id="conteudo-home" tabIndex={-1}>
             <div className={styles.heroTexto}>
-              <span className={styles.selo}>MARMITAS E COMIDA CASEIRA</span>
+              <span className={styles.selo}>MARMITARIA E LANCHONETE</span>
               <h1 id="tituloHome">O sabor de casa, <em>no seu dia.</em></h1>
               <p>Escolha sua marmita, monte sua refeição do seu jeito e peça para entrega ou retirada.</p>
               <div className={styles.status} data-estado={estadoLoja} role="status" aria-live="polite" aria-atomic="true">
@@ -231,8 +229,8 @@ export default function Home() {
         <section id="lanches" className={styles.bannerLanches} aria-labelledby="tituloLanches">
           <div className={styles.bannerTexto}>
             <span className={styles.seloBanner}>ALÉM DO ALMOÇO</span>
-            <h2 id="tituloLanches">Lanches <em>&amp; pizzas.</em></h2>
-            <p>O estabelecimento também oferece lanches e pizzas. Consulte as opções de atendimento.</p>
+            <h2 id="tituloLanches">Lanches da <em>{NOME_LOJA}</em></h2>
+            <p>Consulte as opções de lanches disponíveis hoje.</p>
             {whatsapp.length >= 10 && (
               <button type="button" className={styles.botaoLanches} onClick={abrirWhatsApp}>
                 <MessageCircle size={20} aria-hidden="true" /> Consultar opções
@@ -249,7 +247,7 @@ export default function Home() {
 
         <footer id="contato" className={styles.rodape}>
           <div className={styles.infoRodape}>
-            <strong>{nomeLoja}</strong>
+            <strong>{NOME_LOJA}</strong>
             {endereco && <span><MapPin size={19} aria-hidden="true" /> {endereco}</span>}
           </div>
           <div className={styles.linksRodape}>

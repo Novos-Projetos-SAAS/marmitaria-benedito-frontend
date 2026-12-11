@@ -6,7 +6,7 @@ import CategoriasProdutosClient from "./CategoriasProdutosClient";
 import styles from "../categorias-alimentos/page.module.css";
 
 export const metadata = {
-    title: "Marmitaria | Categorias de Produtos",
+    title: "Categorias de Produtos",
     description: "Categorias dos produtos vendidos separadamente"
 };
 

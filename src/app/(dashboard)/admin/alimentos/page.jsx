@@ -4,8 +4,8 @@ import AlimentosClient from "./AlimentosClient";
 import styles from "./page.module.css";
 
 export const metadata = {
-    title: "Marmitaria | Alimentos", // Ajuste para o nome do seu sistema
-    description: "Módulo de alimentos da Marmitaria",
+    title: "Alimentos",
+    description: "Módulo de alimentos",
 };
 
 export default function AlimentosPage() {

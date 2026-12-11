@@ -16,7 +16,7 @@
     align-items: center;
     justify-content: center;
     background: #FAFAFA;
-    color: #EA580C;
+    color: var(--marca-ocre);
     font-weight: 600;
 }
 
@@ -32,7 +32,7 @@
     margin-bottom: 22px;
     border: none;
     background: transparent;
-    color: #EA580C;
+    color: var(--marca-ocre);
     font-size: 0.82rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -44,10 +44,10 @@
     display: inline-flex;
     margin-bottom: 10px;
     padding: 4px 8px;
-    border: 1px solid #FFEDD5;
+    border: 1px solid var(--marca-creme);
     border-radius: 4px;
-    background: #FFF7ED;
-    color: #EA580C;
+    background: var(--marca-creme);
+    color: var(--marca-ocre);
     font-size: 0.76rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -137,7 +137,7 @@
 }
 
 .produtoInfo strong {
-    color: #EA580C;
+    color: var(--marca-ocre);
     font-size: 0.92rem;
     font-weight: 700;
 }
@@ -161,9 +161,9 @@
 }
 
 .btnAdicionar:hover {
-    border-color: #EA580C;
-    background: #FFF7ED;
-    color: #EA580C;
+    border-color: var(--marca-ocre);
+    background: var(--marca-creme);
+    color: var(--marca-ocre);
 }
 
 .controleQuantidade {
@@ -187,7 +187,7 @@
     border: none;
     border-radius: 4px;
     background: #FFFFFF;
-    color: #EA580C;
+    color: var(--marca-ocre);
     cursor: pointer;
 }
 
@@ -208,7 +208,7 @@
 }
 
 .estadoVazio svg {
-    color: #EA580C;
+    color: var(--marca-ocre);
 }
 
 .estadoVazio h2 {
@@ -278,8 +278,8 @@
     justify-content: space-between;
     gap: 10px;
     padding: 0 14px;
-    border: 1px solid #EA580C;
-    background: #EA580C;
+    border: 1px solid var(--marca-ocre);
+    background: var(--marca-ocre);
     color: #FFFFFF;
 }
 
@@ -352,7 +352,7 @@
 }
 
 .btnVoltar {
-    color: #a54b3c;
+    color: var(--marca-ocre);
     text-transform: none;
 }
 
@@ -406,19 +406,19 @@
 }
 
 .btnAdicionar {
-    background: #a54b3c;
+    background: var(--marca-ocre);
     color: #ffffff;
     border-radius: 999px;
     border: none;
 }
 
 .controleQuantidade {
-    border: 1px solid #a54b3c;
+    border: 1px solid var(--marca-ocre);
     border-radius: 999px;
 }
 
 .controleQuantidade button {
-    color: #a54b3c;
+    color: var(--marca-ocre);
 }
 
 .barraFixa {
@@ -429,10 +429,10 @@
 
 .btnOutraMarmita {
     border-radius: 12px;
-    color: #a54b3c;
+    color: var(--marca-ocre);
 }
 
 .btnCarrinho {
-    background: #a54b3c;
+    background: var(--marca-ocre);
     border-radius: 12px;
 }

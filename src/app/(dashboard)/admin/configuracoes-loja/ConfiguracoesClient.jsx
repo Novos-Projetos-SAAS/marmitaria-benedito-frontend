@@ -6,8 +6,8 @@
 // import styles from "./ConfiguracoesClient.module.css";
 
 // export const metadata = {
-//     title: "Marmitaria | Configurações", // Ajuste para o nome do seu sistema
-//     description: "Módulo de configurações da Marmitaria",
+//     title: "Configurações",
+//     description: "Módulo de configurações",
 // };
 
 // export default function ConfiguracoesClient() {
@@ -106,10 +106,6 @@ import Can from "@/components/ui/can/index.jsx"; // Ajuste o caminho se necessá
 import EmpresaForm from "@/components/forms/empresa/empresaForm.jsx"; // Ajuste o caminho se necessário
 import styles from "./ConfiguracoesClient.module.css";
 
-export const metadata = {
-    title: "Marmitaria | Configurações", 
-    description: "Módulo de configurações da Marmitaria",
-};
 
 export default function ConfiguracoesClient() {
     // 👇 Estado para controlar as abas

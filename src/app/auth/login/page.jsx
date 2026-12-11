@@ -4,7 +4,9 @@ import { useState } from "react"
 
 import { useLogin } from "@/hooks/useLogin.js"
 
-import { ChefHat, Lock, Mail, Eye, EyeOff } from "lucide-react"
+import Image from 'next/image'
+import { LOGO, NOME_LOJA } from '@/config/marca.js'
+import { Lock, Mail, Eye, EyeOff } from "lucide-react"
 
 import styles from './page.module.css'
 
@@ -25,10 +27,10 @@ export default function Login() {
             <div className={styles.card}>
                 <header className={styles.header}>
                     <div className={styles.logoWrap}>
-                        <ChefHat size={36} color="#ffffff" />
+                        <Image src={LOGO} width={112} height={112} alt="" />
                     </div>
-                    <h1>Acesso Restrito</h1>
-                    <p>Painel Administrativo da Marmitaria</p>
+                    <h1>{NOME_LOJA}</h1>
+                    <p>Acesso ao painel administrativo</p>
                 </header>
 
                 <form onSubmit={onSubmit} className={styles.form}>
@@ -39,7 +41,7 @@ export default function Login() {
                             <input
                                 id="email"
                                 type="email"
-                                placeholder="admin@marmitaria.com"
+                                placeholder="seu@email.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required

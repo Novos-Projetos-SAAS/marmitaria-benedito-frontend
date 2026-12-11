@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { LOGO, NOME_LOJA } from '@/config/marca.js';
 import { usePathname } from 'next/navigation';
 
 import { useAuthContext } from '@/context/AuthContext.js';
@@ -108,8 +110,8 @@ export default function Sidebar({ menuAberto, fecharMenu }) {
     return (
         <aside className={`${styles.sidebar} no-print ${menuAberto ? styles.sidebarAberta : ''}`}>
             <div className={styles.logoContainer}>
-                <ChefHat size={32} color="#ea580c" />
-                <h2>Marmitaria</h2>
+                <Image src={LOGO} alt="" width={44} height={44} />
+                <h2>{NOME_LOJA}</h2>
 
                 <button
                     type="button"

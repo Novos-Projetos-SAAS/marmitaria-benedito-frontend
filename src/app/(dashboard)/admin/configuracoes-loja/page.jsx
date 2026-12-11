@@ -4,7 +4,7 @@ import ConfiguracoesClient from "./ConfiguracoesClient.jsx";
 import styles from "./page.module.css"; 
 
 export const metadata = {
-    title: "Configurações da Loja | Admin",
+    title: "Configurações da Loja",
 };
 
 export default function ConfiguracoesPage() {
