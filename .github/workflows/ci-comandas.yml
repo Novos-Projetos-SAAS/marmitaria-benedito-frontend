@@ -17,4 +17,5 @@ jobs:
       # O lint global apresenta erros anteriores ao módulo (registrados no PR).
       - run: npx eslint 'src/app/(dashboard)/admin/comandas' src/services/comandasService.js src/components/sidebar/page.jsx src/components/modals/filtrosRelatorio/filtrosRelatorioModal.jsx src/utils/exportRelatorios.js
       - run: node --test tests/pagamentosRestante.test.mjs
+      - run: npx eslint src/app/page.jsx src/hooks/useVitrineHome.js
       - run: npm run build
