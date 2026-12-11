@@ -102,6 +102,8 @@
 .cardapioVazio { display: grid; justify-items: start; gap: 16px; margin-top: 24px; padding: 24px; border: 1px solid var(--borda); border-radius: var(--raio); background: #fff; color: var(--texto); }
 .avisoCardapio { color: var(--texto); background: var(--marca-creme); font-size: .875rem; padding: 12px 16px; border-radius: 10px; margin-top: 12px; }
 .bannerLanches {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
@@ -113,6 +115,17 @@
   background: var(--marca-preto);
   color: #fff;
   scroll-margin-top: 16px;
+}
+.bannerLanches::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: url('/textura-lanches.webp') center / 360px auto repeat;
+  opacity: .2;
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 22%) 0%, #000 75%);
+  pointer-events: none;
 }
 .bannerTexto { min-width: 0; }
 .seloBanner {
@@ -156,6 +169,10 @@
   .gradeMarmitas { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
   .cartaoMarmita { padding: 20px; }
   .bannerLanches { grid-template-columns: minmax(0,1fr) minmax(0,.7fr); gap: clamp(24px, 5vw, 72px); }
+  .bannerLanches::before {
+    background-size: 500px auto;
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 22%) 0%, #000 78%);
+  }
   .imagemBanner { width: min(100%, 300px); }
 }
 @media (min-width: 760px) {
