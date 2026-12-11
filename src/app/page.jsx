@@ -231,7 +231,7 @@ export default function Home() {
             </p>
           </div>
           <div className={styles.imagemBanner} aria-hidden="true">
-            <Image src="/banner-banquete.webp"
+            <Image src="/banner-banquete-alimentos.webp"
               alt=""
               fill
               sizes="(max-width: 759px) 640px, (max-width: 1350px) 100vw, 1200px"
