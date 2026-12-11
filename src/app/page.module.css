@@ -47,7 +47,7 @@
 .hero { scroll-margin-top: 16px; }
 .heroGrid { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; gap: 24px; padding: 40px var(--gutter) 32px; }
 .heroTexto { min-width: 0; }
-.selo, .seloBanner { display: block; color: var(--marca-ocre); font-size: .78rem; line-height: 1.4; font-weight: 750; letter-spacing: .12em; }
+.selo { display: block; color: var(--marca-ocre); font-size: .78rem; line-height: 1.4; font-weight: 750; letter-spacing: .12em; }
 .heroTexto h1 { margin: 16px 0 20px; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2.7rem, 7vw, 5.1rem); line-height: 1.05; font-weight: 700; letter-spacing: -.055em; text-wrap: balance; }
 .heroTexto h1 em { display: block; font-family: inherit; color: var(--marca-ocre); font-style: italic; font-weight: 500; }
 .heroTexto > p { max-width: 32rem; color: var(--muted); font-size: 1.06rem; line-height: 1.65; }
@@ -101,15 +101,41 @@
 .esqueletoCard { min-height: 200px; border-radius: var(--raio); background: #e4e4e7; }
 .cardapioVazio { display: grid; justify-items: start; gap: 16px; margin-top: 24px; padding: 24px; border: 1px solid var(--borda); border-radius: var(--raio); background: #fff; color: var(--texto); }
 .avisoCardapio { color: var(--texto); background: var(--marca-creme); font-size: .875rem; padding: 12px 16px; border-radius: 10px; margin-top: 12px; }
-.bannerLanches { display: grid; grid-template-columns: minmax(0,1fr); align-items: center; gap: 16px; margin: 0 var(--gutter); padding: clamp(24px, 4vw, 48px); border-radius: 24px; background: var(--marca-preto); color: #fff; scroll-margin-top: 16px; }
+.bannerLanches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin: 0 var(--gutter);
+  padding: clamp(20px, 4vw, 52px);
+  border: 1px solid #2d2b36;
+  border-radius: 24px;
+  background: var(--marca-preto);
+  color: #fff;
+  scroll-margin-top: 16px;
+}
 .bannerTexto { min-width: 0; }
-.seloBanner { color: var(--marca-ouro); }
-.bannerTexto h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2.25rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -.035em; font-weight: 700; margin: 12px 0 16px; }
+.seloBanner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #68522a;
+  border-radius: 6px;
+  color: var(--marca-ouro);
+  font-size: .75rem;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.bannerTexto h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -.035em; font-weight: 700; margin: 14px 0 12px; }
 .bannerTexto h2 em { font-family: inherit; color: var(--marca-ouro); font-weight: 500; font-style: italic; }
-.bannerTexto > p { color: var(--marca-creme); font-size: 1rem; line-height: 1.6; max-width: 30rem; }
+.bannerTexto > p { color: #e4e2e7; font-size: 1rem; line-height: 1.6; max-width: 28rem; }
 .pagina .botaoLanches { margin-top: 20px; background: var(--marca-ouro); border: 1px solid var(--marca-ouro); color: var(--marca-preto); }
-.pagina .botaoLanches:hover { background: var(--marca-creme); }
-.bannerLanches :is(a,button):focus-visible { outline-color: var(--marca-ouro); }
+.pagina .botaoLanches:hover { background: var(--marca-creme); border-color: var(--marca-creme); }
+.botaoLanches svg { flex-shrink: 0; }
+.pagina .botaoLanches:focus-visible { outline-color: var(--marca-ouro); }
 .imagemBanner { position: relative; justify-self: center; width: min(100%, 260px); aspect-ratio: 1; }
 .fotoCombo { object-fit: contain; object-position: center; filter: drop-shadow(0 10px 9px rgba(0,0,0,.25)); }
 .rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 32px var(--gutter); margin-top: 32px; border-top: 1px solid var(--borda); }
@@ -129,7 +155,8 @@
   .heroGrid { padding-top: 48px; padding-bottom: 40px; }
   .gradeMarmitas { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
   .cartaoMarmita { padding: 20px; }
-  .bannerLanches { grid-template-columns: minmax(0,1fr) minmax(0,.7fr); gap: 24px; }
+  .bannerLanches { grid-template-columns: minmax(0,1fr) minmax(0,.7fr); gap: clamp(24px, 5vw, 72px); }
+  .imagemBanner { width: min(100%, 300px); }
 }
 @media (min-width: 760px) {
   .heroGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; min-height: 490px; }

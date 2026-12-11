@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowRight, ChevronRight, ClipboardList, MapPin, MessageCircle,
+  ArrowRight, ChevronRight, ClipboardList, MapPin, MessageCircle, Moon,
   Send, ShoppingBag, Store, Truck, UtensilsCrossed
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -120,7 +120,7 @@ export default function Home() {
           </a>
           <nav className={styles.navegacao} aria-label="Navegação principal">
             <a href="#marmitas">Marmitas</a>
-            <a href="#lanches">Lanches</a>
+            <a href="#lanches">Lanches e pizzas</a>
             <a href="#contato">Contato</a>
           </nav>
           <button type="button" className={styles.acompanharTopo}
@@ -227,19 +227,19 @@ export default function Home() {
 
         <section id="lanches" className={styles.bannerLanches} aria-labelledby="tituloLanches">
           <div className={styles.bannerTexto}>
-            <span className={styles.seloBanner}>ALÉM DO ALMOÇO</span>
-            <h2 id="tituloLanches">Lanches da <em>{NOME_LOJA}</em></h2>
-            <p>Consulte as opções de lanches disponíveis hoje.</p>
-            {whatsapp.length >= 10 && (
-              <button type="button" className={styles.botaoLanches} onClick={abrirWhatsApp}>
-                <MessageCircle size={20} aria-hidden="true" /> Consultar opções
-              </button>
-            )}
+            <span className={styles.seloBanner}>
+              <Moon size={15} aria-hidden="true" /> Atendimento à noite
+            </span>
+            <h2 id="tituloLanches">Lanches <em>e pizzas</em></h2>
+            <p>Confira as opções da {NOME_LOJA} e faça seu pedido no site da lanchonete.</p>
+            <a href="https://lanchonete-benedito.vercel.app/" className={styles.botaoLanches}>
+              Ver cardápio noturno <ArrowRight size={18} aria-hidden="true" />
+            </a>
           </div>
           <figure className={styles.imagemBanner}>
             <Image src="/home-combo-lanche.avif"
               alt="Combo ilustrativo de hambúrguer, batata frita e refrigerante"
-              fill unoptimized sizes="(max-width: 420px) 220px, 260px"
+              fill unoptimized sizes="(max-width: 420px) 220px, (max-width: 760px) 260px, 300px"
               className={styles.fotoCombo} />
           </figure>
         </section>
