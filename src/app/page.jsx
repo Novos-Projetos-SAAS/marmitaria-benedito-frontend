@@ -193,12 +193,6 @@ export default function Home() {
                           {item.etiqueta === 'Monte do seu jeito' && moeda(item.preco) && <small>A partir de</small>}
                           <strong>{moeda(item.preco) || 'Sob consulta'}</strong>
                         </div>
-                        <button type="button" className={styles.iconeCard}
-                          onClick={abrirCardapio} disabled={verificandoLoja}
-                          aria-label={'Ver ' + item.nome + ' no cardápio'}>
-                          <ShoppingBag size={20} aria-hidden="true" />
-                          <span>Ver</span>
-                        </button>
                       </div>
                     </div>
                   </article>
@@ -222,7 +216,7 @@ export default function Home() {
               <Moon size={15} aria-hidden="true" /> Atendimento à noite
             </span>
             <h2 id="tituloLanches">Lanches <em>e pizzas</em></h2>
-            <p>Confira as opções da {NOME_LOJA} e faça seu pedido no site da lanchonete.</p>
+            <p>Servimos deliciosas pizzas, lanches artesanais, porções variadas e bebidas geladas. Venha aproveitar com sua família e amigos aqui na {NOME_LOJA}! </p>
             <a href="https://lanchonete-benedito.vercel.app/" className={styles.botaoLanches}>
               Ver cardápio noturno <ArrowRight size={18} aria-hidden="true" />
             </a>

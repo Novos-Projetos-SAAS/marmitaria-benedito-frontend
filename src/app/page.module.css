@@ -132,8 +132,6 @@
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  border: 1px solid #68522a;
-  border-radius: 6px;
   color: var(--marca-ouro);
   font-size: .75rem;
   line-height: 1.4;
