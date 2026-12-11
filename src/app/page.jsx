@@ -151,7 +151,6 @@ export default function Home() {
               </div>
             </div>
             <figure className={styles.heroVisual}>
-              <div className={styles.molduraHero} aria-hidden="true" />
               <div className={styles.fotoPrincipal}>
                 <Image src={fotoPrato}
                   alt="Prato de comida caseira com arroz, feijão, bife grelhado, fritas e salada, visto de cima"
