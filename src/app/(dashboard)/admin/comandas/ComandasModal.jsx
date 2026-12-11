@@ -24,6 +24,9 @@ export default function ComandasModal({ titulo, onClose, ocupado = false, amplo 
 
   useEffect(() => {
     const aoTeclado = (event) => {
+      // SweetAlert2 abre sobre este modal. Escape/Tab pertencem ao diálogo
+      // superior enquanto sua confirmação estiver visível.
+      if (document.querySelector('.swal2-container')) return;
       if (event.key === 'Escape') {
         if (!ocupado) onClose();
         return;
