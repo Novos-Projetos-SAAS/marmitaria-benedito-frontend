@@ -1,6 +1,8 @@
 export const NOME_LOJA = 'Castro Pires';
 export const TITULO_LOJA = NOME_LOJA + ' | Marmitaria e Lanchonete';
 export const LOGO = '/castro-pires.png';
+export const TELEFONE_COMERCIAL = '(18) 99774-2444';
+export const WHATSAPP_COMERCIAL = 'https://wa.me/55' + TELEFONE_COMERCIAL.replace(/\D/g, '');
 
 export function contatoPublico(empresa) {
   // Evita divulgar contatos de uma instalação anterior durante a transição.

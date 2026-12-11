@@ -102,14 +102,13 @@
 .cardapioVazio { display: grid; justify-items: start; gap: 16px; margin-top: 24px; padding: 24px; border: 1px solid var(--borda); border-radius: var(--raio); background: #fff; color: var(--texto); }
 .avisoCardapio { color: var(--texto); background: var(--marca-creme); font-size: .875rem; padding: 12px 16px; border-radius: 10px; margin-top: 12px; }
 .bannerLanches {
+  --altura-foto: clamp(230px, 56vw, 300px);
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
   margin: 0 var(--gutter);
-  padding: clamp(20px, 4vw, 52px);
+  padding: clamp(20px, 4vw, 52px) clamp(20px, 4vw, 52px) calc(var(--altura-foto) - 16px);
   border: 1px solid #2d2b36;
   border-radius: 24px;
   background: var(--marca-preto);
@@ -120,7 +119,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   border-radius: inherit;
   background: url('/textura-lanches.webp') center / 360px auto repeat;
   opacity: .2;
@@ -149,16 +148,37 @@
 .pagina .botaoLanches:hover { background: var(--marca-creme); border-color: var(--marca-creme); }
 .botaoLanches svg { flex-shrink: 0; }
 .pagina .botaoLanches:focus-visible { outline-color: var(--marca-ouro); }
-.imagemBanner { position: relative; justify-self: center; width: min(100%, 260px); aspect-ratio: 1; }
-.fotoCombo { object-fit: contain; object-position: center; filter: drop-shadow(0 10px 9px rgba(0,0,0,.25)); }
+.bannerTexto > .bannerContato {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: .9rem;
+}
+.bannerContato svg { flex-shrink: 0; }
+.imagemBanner {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: var(--altura-foto);
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: .8;
+  mask-image: linear-gradient(to bottom, transparent, #000 48%);
+  pointer-events: none;
+}
+.fotoBanquete {
+  object-fit: cover;
+  object-position: 32% center;
+}
 .rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 32px var(--gutter); margin-top: 32px; border-top: 1px solid var(--borda); }
 .infoRodape { display: grid; gap: 8px; min-width: 0; }
 .infoRodape > strong { font-size: 1.16rem; font-weight: 750; overflow-wrap: anywhere; }
 .infoRodape > span { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: .95rem; line-height: 1.5; }
 .infoRodape svg { flex-shrink: 0; margin-top: 3px; }
 .linksRodape { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.pagina .linksRodape button { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--marca-preto); font-size: .91rem; font-weight: 650; }
-.pagina .linksRodape button:hover { color: var(--marca-ocre); text-decoration: underline; text-underline-offset: 4px; }
+.pagina .linksRodape :is(a, button) { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--marca-preto); font-size: .91rem; font-weight: 650; }
+.pagina .linksRodape :is(a, button):hover { color: var(--marca-ocre); text-decoration: underline; text-underline-offset: 4px; }
 .carrinhoFlutuante { position: fixed; z-index: 50; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100% - 32px)); transform: translateX(-50%); }
 .pagina .carrinhoFlutuante button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 60px; padding: 14px 18px; border: 1px solid var(--marca-preto); border-radius: 14px; background: var(--marca-preto); color: #fff; box-shadow: 0 6px 24px rgba(5,5,16,.22); font-size: .95rem; font-weight: 650; }
 .carrinhoInfo { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -168,14 +188,25 @@
   .heroGrid { padding-top: 48px; padding-bottom: 40px; }
   .gradeMarmitas { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
   .cartaoMarmita { padding: 20px; }
-  .bannerLanches { grid-template-columns: minmax(0,1fr) minmax(0,.7fr); gap: clamp(24px, 5vw, 72px); }
   .bannerLanches::before {
     background-size: 500px auto;
-    mask-image: linear-gradient(to right, rgb(0 0 0 / 22%) 0%, #000 78%);
   }
-  .imagemBanner { width: min(100%, 300px); }
 }
 @media (min-width: 760px) {
+  .bannerLanches {
+    min-height: clamp(360px, 35vw, 460px);
+    padding-bottom: clamp(30px, 4vw, 52px);
+  }
+  .bannerTexto { width: min(55%, 32rem); }
+  .bannerLanches::before {
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 35%), transparent 75%);
+  }
+  .imagemBanner {
+    inset: 0;
+    height: auto;
+    mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 25%) 35%, #000 70%);
+  }
+  .fotoBanquete { object-position: center; }
   .heroGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; min-height: 490px; }
   .heroTexto h1 { font-size: clamp(3.15rem, 5.9vw, 5.1rem); }
   .vantagens { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; padding: 24px 16px; }
@@ -201,7 +232,6 @@
   .vantagens { padding: 16px 12px; gap: 12px 8px; }
   .vantagens svg { width: 22px; height: 22px; }
   .cartaoMarmita { padding: 20px; }
-  .imagemBanner { width: min(100%,220px); }
 }
 @media (max-width: 340px) {
   .cabecalho { grid-template-columns: minmax(0,1fr); }

@@ -12,7 +12,7 @@ import { useLoja } from '@/hooks/useLoja.js';
 import { useDadosEmpresaPublicos } from '@/hooks/useDadosEmpresaPublicos.js';
 import { useVitrineHome } from '@/hooks/useVitrineHome.js';
 import { usePedido } from '@/context/PedidoContext.js';
-import { LOGO, NOME_LOJA, contatoPublico } from '@/config/marca.js';
+import { LOGO, NOME_LOJA, TELEFONE_COMERCIAL, WHATSAPP_COMERCIAL, contatoPublico } from '@/config/marca.js';
 
 import styles from './page.module.css';
 
@@ -33,7 +33,7 @@ export default function Home() {
   const { tamanhos, especiais, carregando: carregandoCardapio, erro: erroCardapio } = useVitrineHome();
   const { carrinho, totalGeral, quantidadeTotalItens, validarLojaParaAcao } = usePedido();
 
-  const { whatsapp, endereco } = contatoPublico(dados);
+  const { endereco } = contatoPublico(dados);
 
   const destaques = [
     ...tamanhos.map((item) => ({
@@ -62,15 +62,6 @@ export default function Home() {
   const abrirCarrinho = async () => {
     const podePedir = await validarLojaParaAcao();
     if (podePedir) router.push('/carrinho');
-  };
-
-  const abrirWhatsApp = () => {
-    if (whatsapp.length < 10) {
-      toast.error('WhatsApp da empresa não configurado.');
-      return;
-    }
-
-    window.open('https://wa.me/' + whatsapp, '_blank', 'noopener,noreferrer');
   };
 
   const compartilhar = async () => {
@@ -235,13 +226,17 @@ export default function Home() {
             <a href="https://lanchonete-benedito.vercel.app/" className={styles.botaoLanches}>
               Ver cardápio noturno <ArrowRight size={18} aria-hidden="true" />
             </a>
+            <p className={styles.bannerContato}>
+              <MessageCircle size={17} aria-hidden="true" /> WhatsApp {TELEFONE_COMERCIAL}
+            </p>
           </div>
-          <figure className={styles.imagemBanner}>
-            <Image src="/home-combo-lanche.avif"
-              alt="Combo ilustrativo de hambúrguer, batata frita e refrigerante"
-              fill unoptimized sizes="(max-width: 420px) 220px, (max-width: 760px) 260px, 300px"
-              className={styles.fotoCombo} />
-          </figure>
+          <div className={styles.imagemBanner} aria-hidden="true">
+            <Image src="/banner-banquete.webp"
+              alt=""
+              fill
+              sizes="(max-width: 759px) 640px, (max-width: 1350px) 100vw, 1200px"
+              className={styles.fotoBanquete} />
+          </div>
         </section>
 
         <footer id="contato" className={styles.rodape}>
@@ -250,11 +245,9 @@ export default function Home() {
             {endereco && <span><MapPin size={19} aria-hidden="true" /> {endereco}</span>}
           </div>
           <div className={styles.linksRodape}>
-            {whatsapp.length >= 10 && (
-              <button type="button" onClick={abrirWhatsApp}>
-                <MessageCircle size={18} aria-hidden="true" /> WhatsApp
-              </button>
-            )}
+            <a href={WHATSAPP_COMERCIAL}>
+              <MessageCircle size={18} aria-hidden="true" /> WhatsApp {TELEFONE_COMERCIAL}
+            </a>
             <button type="button" onClick={() => router.push('/acompanhar')}>
               <ClipboardList size={18} aria-hidden="true" /> Acompanhar pedido
             </button>
